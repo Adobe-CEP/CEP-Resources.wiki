@@ -133,3 +133,18 @@ The value of Port should be between 1024 and 65535 (not include 65535), otherwis
     </ExtensionList>
 
 If you load an extension whose debug port is 8088,  open the port from the Chrome browser by using URL http://localhost:8088/.
+### Known Issues
+* If you attempt to launch an extension using the requestOpenExtension API and the extension invoking the API has the same debug port as the target extension, the target extension will not load.
+* Due to a bug (which should be fixed in Webkit inspector), in the dev tools, you cannot inspect the variables or open watches. please do the following steps to workaround this issue when it happens:
+    Open the Developer tools from Chrome browser main menu by choosing View->Developer->Developer Tools
+    Execute the following JS snippet in the Console:
+```
+    TreeElement.prototype.isEventWithinDisclosureTriangle = function(event) {
+      var computedLeftPadding = 10;
+      if(window.getComputedStyle(this._listItemNode).getPropertyCSSValue) {
+        computedLeftPadding = window.getComputedStyle(this._listItemNode).getPropertyCSSValue("padding-left").getFloatValue(CSSPrimitiveValue.CSS_PX);
+      }
+      var left = this._listItemNode.totalOffsetLeft() + computedLeftPadding;
+      return event.pageX >= left && event.pageX <= left + this.arrowToggleWidth && this.hasChildren;
+    }
+```
