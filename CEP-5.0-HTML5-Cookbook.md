@@ -497,7 +497,7 @@ cs.evalScript(extendScript);
 ### Fly out menu
 Creating a fly out menu on the native panel of HTML extension is now supported by using the setPanelFlyoutMenu and updatePanelMenuItem APIs in CSInterface.
 
-The "menu" parameter for "setPanelFlyoutMenu" is a XML string. Below is an example:
+The `"menu"` parameter for `"setPanelFlyoutMenu"` is a XML string. Below is an example:
 ```
 <Menu>
   <MenuItem Id="menuItemId1" Label="TestExample1" Enabled="true" Checked="false"/>
@@ -512,3 +512,284 @@ The "menu" parameter for "setPanelFlyoutMenu" is a XML string. Below is an examp
 </Menu>
 ```
 If you want to be notified of menu item clicks, register `"com.adobe.csxs.events.flyoutMenuClicked"` Event by calling AddEventListener. When an menu item is clicked, the event callback function will be called. The `"data"` attribute of the event is an object which contains "menuId" and "menuName" attributes.
+
+### Customize Context Menu
+#### Set and Update Context Menu
+There are APIs in CSInterface for developers to set and update the customized context menu.
+```
+CSInterface.prototype.setContextMenu
+CSInterface.prototype.updateContextMenuItem
+```
+The `"menu"` parameter for `"setContextMenu"` is a XML string.
+* Id - Menu item ID. It should be plain text.
+* Label - Menu item label. It supports localized languages.
+* Enabled - Whether the item is enabled or disabled. Default value is true.
+* Checkable - Whether the item can be checked/unchecked. Default value is false.
+* Checked - Whether the item is checked or unchecked. Default value is false.
+
+Here is an example.
+```
+<Menu>
+   <MenuItem Id="menuItemId1" Label="TestExample1" Enabled="true" Checked="false"/>
+   <MenuItem Id="menuItemId2" Label="TestExample2">
+     <MenuItem Id="menuItemId2-1" Label="TestExample2-1" >
+       <MenuItem Id="menuItemId2-1-1" Label="TestExample2-1-1" Enabled="false" Checkable="true" Checked="true"/>
+     </MenuItem>
+     <MenuItem Id="menuItemId2-2" Label="TestExample2-2" Enabled="true" Checkable="true" Checked="true"/>
+   </MenuItem>
+   <MenuItem Label="---" />
+   <MenuItem Id="menuItemId3" Label="TestExample3" Enabled="false" Checked="false"/>
+</Menu>
+```
+The `"callback"` parameter is the callback function which is called when user clicks a menu item. The only parameter is the ID of clicked menu item.
+
+If developers do not set context menu, CEP shows default items (Back, Forward, View Source, etc.). This is compatible with previous releases. If developers set context menu, CEP removes all default items and shows customized items only.
+
+#### Disable Context Menu
+To disable the context menu, you can call `setContextMenu` with null.
+
+Another way is to add `oncontextmenu="return false;"` to the HTML tag. For example, 
+```
+<body oncontextmenu="return false;">
+```
+#### Other Implementation of Context Menu
+Please refer to http://www.javascripttoolbox.com/lib/contextmenu/ for examples.
+
+### HI-DPI display
+CEP JavaScript library provides APIs for detecting the availability of HI-DPI display on the Mac platform.
+`CSInterface.getScaleFactor()`. Use this function to retrieve the scale factor of the display on which the calling extension window is located.
+```
+var scaleFactor = CSLibrary.getScaleFactor();
+CSInterface.setScaleFactorChangedHandler()
+```
+Use this function to add a event handler that will be called when calling extension window is moved between HI-DPI and non-HI-DPI displays.
+```
+    window.scaleFactorHandler = function() {
+        var scaleFactor = CSLibrary.getScaleFactor();
+        if (2 == scaleFactor) {
+                imgSrc = "../img/PS_AppIcon_r.png"
+        } else {
+            imgSrc = "../img/PS_AppIcon.png"
+        }
+        document.getElementById("image").src = imgSrc;
+     }
+            
+    CSLibrary.setScaleFactorChangedHandler(window.scaleFactorHandler);
+```
+CEP 5.2 supports HiDPI on Windows.
+# Other JavaScript APIs
+The JavaScript engine in CEPHTMLEngine had been extended to provide some APIs, including:
+* local file access
+* native process
+* others
+
+These APIs are in the JavaScript DOM and can be used as other built-in JavaScript APIs. You do NOT need to include any JavaScript files. API reference is as below.
+
+## Create a folder.
+```
+var path = "/tmp/test";
+var result = window.cep.fs.makedir(path);
+if (0 == result.err) {
+     ...// success
+}
+else {
+     ...// fail
+} 
+```
+## Write a file.
+```
+var data = "This is a test.";
+var path = "/tmp/test";
+var result = window.cep.fs.writeFile(path, data);
+if (0 == result.err) {
+     ...// success
+}
+else {
+     ...// fail
+}
+```
+## Write file with base64 encoding mode
+You need to convert the input string to a base64-encoded string before calling writeFile(). The following is an example.
+```
+var data = "This is a test.";
+var path = "/tmp/test";
+data = cep.encoding.convertion.utf8_to_b64(data);
+  
+var result = window.cep.fs.writeFile(fileName, data, cep.encoding.Base64);
+if (0 == result.err) {
+     ...// success
+}
+else {
+     ...// fail
+}
+```
+## Read a file
+```
+var path = "/tmp/test";
+var result = window.cep.fs.readFile(path);
+if (0 == result.err) {
+      //success
+     alert(result.data); //result.data is file content
+}
+else {
+     ...// fail
+}
+```
+## Read file with base64 encoding mode
+The read data after readFile is called is converted to a base-encoded string. You need to decode this string to any format you want. The following is an example
+```
+var path = "/tmp/test";
+result = window.cep.fs.readFile(path, cep.encoding.Base64);
+if (0 == result.err) {
+     //success
+     var base64Data = result.data;
+     var data = cep.encoding.convertion.b64_to_utf8(base64Data);
+}
+else {
+     ...// fail
+}
+```
+## Create a process and check if it's running
+```
+var result = window.cep.process.createProcess("usr/X11/bin/xterm");
+        if (0 == result.err) {
+            var pid = result.data;
+            result = window.cep.process.isRunning(pid);
+            if (true == result.data) {
+               // running                 
+            }
+        }
+```
+You could use other APIs like delete folder, rename folder, set file permission, delete file, show file open dialog, quit process, etc.
+
+# Localization
+In order to support localization, both the extension and the host application must provide locale information. There are two distinct types of locale information.
+* The License Locale (returned as the applicationLocale by the AMT library)
+* The Effective/Language/UI Locale (which is controlled by the user in the OS settings).
+
+The extension must provide the list of supported locales for both the License Locale and the Language Locale via the HostEnvironment. This is particularly important in cases where the extension has features for a specific locale. PlugPlug library expects the host application to provide the locale information as part of the environmental data. JavaScript API HostEnvironment has the appLocale property in place.
+
+## License Locale and locales supported by extension
+CEP checks the License Locale of host application against supported locales declared in extensions locale list to determine if the extension is loadable for the host application.
+
+## Locale folder structure
+The locale folder structure in HTML extensions is similar as Flash extensions. Each property file should be placed in its corresponding locale folder. For example, the en_US property file should be `<YourExtension>/locale/en_US/messages.properties`. Users can define a default property file (`<YourExtension>/locale/message.properties`), which will be used when the corresponding locale file is not defined.
+```
+YourExtension/
+     |-csxs/
+     |-locale/                      <-- Directory for localized resources
+         |-- message.properties     <-- The one to fallback to if no localized resources is provided for a locale
+         |-- en_US/
+         |        |- messages.properties
+         |-- zh_CN/
+                  |- messages.properties
+```
+Locale file format is similar to Flash extension. It contains multiple lines of <key>=<value>.
+```
+key1=value1
+key2=value2
+key3.value=value3
+key4.innerHTML=value4
+```
+CEP provides a JS interface named `initResourceBundle` to initialize the locale resources. This should be called during the loading of the extension. CEP initializes the resource bundle for the extension with property values for the current application and UI locale. Then users can access the resource bundle (object) to get the localized strings.
+```
+var csInterface = new CSInterface();
+csInterface .initResourceBundle();
+```
+## Localized menu
+In manifest, it supports to use locale string as menu. For example, in the following manifest, it is using `%UI_my_menu_name`. `UI_my_menu_name` is defined as `"UI_my_menu_name=xxx"` in messages.properties.
+```
+<UI>
+    <Type>ModalDialog</Type>
+    <Menu>%UI_my_menu_name</Menu>
+    ...
+</UI>
+```
+### Examples
+#### Example 1
+```
+var cs = new CSInterface();
+// Get properties according to current locale of host application.
+var resourceBundle = cs.initResourceBundle();
+// Use the localized strings.
+<script type="text/javascript">document.write(resourceBundle.key1);</script>
+```
+#### Example 2
+`data-locale` is the custom HTML element attribute and you can add to each HTML element that you want to localize.
+
+In this example, there is `"key3.value=value3"` in the property file. In the HTML file, the input widget has attribute `"data-locale"` with `"key3"`, then its value is set to `"value3"`.
+
+In this example, there is `"key4.innerHTML=value4"` in the property file. In the HTML file, the text area widget has attribute `"data-locale"` with `"key4"`, then its innerHTML is set to `"value4"`.
+```
+<script type="text/javascript">
+  var cs = new CSInterface();
+  // Get properties according to current locale of host application.
+  var resourceBundle = cs.initResourceBundle();
+  // Use the localized strings.
+  document.write(resourceBundle.key1);
+  document.write(resourceBundle.key2);
+</script>
+ 
+<input type="submit" value="" data-locale="key3"/>
+<textarea rows="10" cols="80" data-locale="key4"></textarea>
+```
+
+#### Example 3
+Use parameters ($1, $2, ...) in localized strings.
+```
+var localize = function(key)
+{
+  var cs = new CSInterface();
+  var resourceBundle = cs.initResourceBundle();
+  var localizedStr = resourceBundle[key];
+  if (localizedStr)
+  {
+    var index = 1;
+    while (localizedStr.indexOf("$" + index) !== -1)
+    {
+      localizedStr = localizedStr.replace("$" + index, arguments[index]);
+      index++;
+    }
+    return localizedStr;
+  }
+  else
+  {
+    return '';
+  }
+};
+```
+### Supporting MENA locales
+MENA stands for "Middle East and North Africa". Support needs to be provided for Arabic, Hebrew, and NA French languages. Products supporting these languages are: ID, PS, AI, DW and Acrobat.
+
+| Language | ISO Code |
+| ----- | ----- |
+| Arabic (Middle East Enabled English Arabic) | en_AE |
+| Hebrew (Middle East Enabled English Hebrew) | en_IL |
+| NA French | fr_MA |
+
+If an extension needs to be loaded in host applications in MENA locales, MENA locales must be added to the supported locale list of the extension manifest file. For example:
+```
+<LocaleList>
+    ...
+    <Locale Code="en_AE"/>
+    <Locale Code="en_IL"/>
+    <Locale Code="fr_MA"/>
+    ...
+</LocaleList>
+```
+#### Extension localization for MENA locales
+Suppose your extension has this directory layout
+```
+Extension/
+         |-xxx.swf
+         |-csxs/
+         |-locale/                                <-- Directory for localized resources
+                 |-- message.properties           <-- The one to fallback to if no localized resources is provided for a locale
+                 |-- fr_FR/
+                 |        |- messages.properties
+                 |-- en_GB/
+                          |- messages.properties
+```
+When CSInterface.initResourceBundle() is called, CEP uses the app UI locale (not app locale) reported by PP to load localized resources. If there is no localized resources for an app UI locale, for example fr_MA, then CEP will fallback to use message.properties located under the “locale” folder.
+
+With MENA feature, PPs map en_AE/en_IL to en_US and fr_MA to fr_FR for app UI locale. In this case, for en_AE and en_IL build of PP, en_US resources will be used if provided and for fr_MA build of PP, fr_FR resources will be used if provided. What extension developers need to do in this case is to provide en_US version of resources for en_AE/en_IL and fr_FR version of resources for fr_MA.
