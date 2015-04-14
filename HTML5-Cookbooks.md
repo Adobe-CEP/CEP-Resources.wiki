@@ -253,3 +253,16 @@ Host applications will be able to find and use
 @2X.ext is the industry standard. Please see more details on https://developer.apple.com/library/ios/qa/qa1686/_index.html.
 
 _Please note that Photoshop supports _x2.ext format._
+
+## Shortcut Keys for HTML Extensions
+(Since 5.2)
+CEP 5.2 supports shortcut keys for html extensions. When focus is on HTML extensions, these shortcut keys are handled by extension.  
+
+| Windows Keys | Mac Keys | Function |  
+| ------------- | ------------- | ------------- |  
+| Ctrl + A | Command + A | Select All |  
+| Ctrl + C | Command + C | Copy |  
+| Ctrl + V | Command + V | Paste |  
+| Ctrl + X | Command + X | Cut |
+
+Other shortcut keys are handled by point products, such as pressing Ctrl + N to create a new document.
