@@ -169,10 +169,7 @@ Mac: /Users/USERNAME/Library/Preferences/com.adobe.CSXS.5.plist
 ```
 For example on Mac, in the terminal do:
 ```
-sudo plutil -convert xml1 ~/Library/Preferences/com.adobe.CSXS.5.plist
-open -a TextEdit ~/Library/Preferences/com.adobe.CSXS.5.plist
-// make changes in TextEdit and Save
-sudo plutil -convert binary1 ~/Library/Preferences/com.adobe.CSXS.5.plist
+defaults write com.adobe.CSXS.5 LogLevel <loglevel>
 ```
 # Where are the Extensions
 To run an extension, copy it into the shared extensions folder on disk.
