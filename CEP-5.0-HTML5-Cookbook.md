@@ -408,3 +408,107 @@ The following table lists the standard events currently supported by Point Produ
 | applicationBeforeQuit | Event fired when the application got the signal to start to terminate. | none | | :white_check_mark: | | | | |  
 | applicationActivate | Event fired when the Application got an "activation" event from the OS. | none | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: (on Mac) | :white_check_mark: (on Mac)|
 | documentAfterSave| Event fired after the document has been saved | URL to the saved document. | :white_check_mark: | :white_check_mark: | | | | |
+
+#### Specific Events in Products
+##### Photoshop
+In Photoshop, the following specific events are defined:
+* com.adobe.PhotoshopPersistent
+* com.adobe.PhotoshopUnPersistent
+* com.adobe.PhotoshopCallback
+* com.adobe.PhotoshopWorkspaceSet
+* com.adobe.PhotoshopWorkspaceGet
+* com.adobe.PhotoshopWorkspaceAware
+* com.adobe.PhotoshopWorkspaceData
+* com.adobe.PhotoshopWorkspaceRequest
+* com.adobe.PhotoshopRegisterEvent
+* com.adobe.PhotoshopUnRegisterEvent
+* com.adobe.PhotoshopLoseFocus
+* com.adobe.PhotoshopQueryDockingState
+
+For example, Html extension yields the mouse focus back to Photoshop by sending out `com.adobe.PhotoshopLoseFocus` event, like below
+```
+var csInterface = new CSInterface();
+var event = new CSEvent("com.adobe.PhotoshopLoseFocus", "APPLICATION");
+event.extensionId = csInterface.getExtensionID();
+csInterface.dispatchEvent(event);
+```
+### Invoke point product's scripts from html extension
+
+First, define a callback function in html extension:
+```
+function evalScriptCallback(result)
+{
+   // process the result string here.
+}
+```
+And then call CSInterface.evalScript with the script you want to call and the callback function:
+```
+var script = "app.documents.add";  //Demo script
+CSInterface.evalScript(script, evalScriptCallback);
+```
+### Access Application DOM from Html Extension
+There are two separate JavaScript engines here. 
+* JavaScript engine of host application - Application DOM/Extend script DOM
+* JavaScript engine of CEP Html runtime - Html DOM
+
+Application DOM is not available in Html extension's engine and Html DOM is not available in host application's engine.
+
+To access Application DOM from Html extensions, CEP JavaScript library provides a API CSInterface.evalScript to execute extend script as so to access application's DOM. Here is the sample JavaScript code snippet in Html extension.
+```
+var csInterface = new CSInterface();
+csInterface.evalScript('app.documents.add();', function(result) {
+  alert(result);
+});
+```
+### Access HTML DOM from extend script
+There is no way to access HTML extension's JavaScript DOM directly from Application's ExtendScript. If you need to access it, CEP event based communication can be used as a substitution. 
+
+CEP creates a library which uses External Object mechanism of ExtendScript to send CSXS events. The external object provides an ExtendScript class CSXSEvent for creating and dispatching application-level CSXS events. On HTML extension side, event listeners can be registered via the addEventListener API in CSInterface.js to listen to the events.
+
+Some CC applications (Photoshop, Illustrator, Premiere Pro) integrate PlugPlugExternalObject library and have started to support this functionality in CC 2014 release.
+#### Sample Code
+ExtendScript developers need to create external object instance first.
+```
+var externalObjectName = "PlugPlugExternalObject";
+var mylib = new ExternalObject( "lib:" + externalObjectName );
+```
+And then create the CSXSEvent instance.
+```
+var eventObj = new CSXSEvent();
+eventObj.type="documentCreated"; 
+eventObj.data="blahblah"; 
+```
+At last use this instance to dispatch event:
+```
+eventObj.dispatch();
+```
+Below is the sample code of ExtendScript.
+```
+...
+var cs = new CSInterface();
+ 
+cs.addEventListener("documentCreated", function(event) {
+    alert('Cool!' + event.data);
+});
+ 
+var extendScript = 'var externalObjectName = "PlugPlugExternalObject"; var mylib = new ExternalObject( "lib:" + externalObjectName ); app.document.add(); var eventObj = new CSXSEvent(); eventObj.type="documentCreated"; eventObj.data="blahblah"; eventObj.dispatch();'
+cs.evalScript(extendScript);
+```
+### Fly out menu
+Creating a fly out menu on the native panel of HTML extension is now supported by using the setPanelFlyoutMenu and updatePanelMenuItem APIs in CSInterface.
+
+The "menu" parameter for "setPanelFlyoutMenu" is a XML string. Below is an example:
+```
+<Menu>
+  <MenuItem Id="menuItemId1" Label="TestExample1" Enabled="true" Checked="false"/>
+  <MenuItem Label="TestExample2">
+     <MenuItem Label="TestExample2-1" >
+        <MenuItem Label="TestExample2-1-1" Enabled="false" Checked="true"/>
+     </MenuItem>
+     <MenuItem Label="TestExample2-2" Enabled="true" Checked="true"/>
+  </MenuItem>
+  <MenuItem Label="---" />
+  <MenuItem Label="TestExample3" Enabled="false" Checked="false"/>
+</Menu>
+```
+If you want to be notified of menu item clicks, register `"com.adobe.csxs.events.flyoutMenuClicked"` Event by calling AddEventListener. When an menu item is clicked, the event callback function will be called. The `"data"` attribute of the event is an object which contains "menuId" and "menuName" attributes.
