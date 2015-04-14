@@ -66,7 +66,9 @@ Three tools can be used to sign a HTML5 extension.
 * Extension Builder 3 on http://labs.adobe.com/downloads/extensionbuilder3.html
 * CC Extensions Signing Toolkit (also on above labs web site)
 Here is an example of using CC Extension signing toolkit:  
-    `ccextensionswin64.exe -sign "d:\Adobe Layer Namer\Adobe Layer Namer\"(input extension path) d:\AdobeLayerNamer.zxp(output zxp path) d:\sign.p12(certificate path) 1(certificate password) ` 
+```
+ccextensionswin64.exe -sign "d:\Adobe Layer Namer\Adobe Layer Namer\"(input extension path) d:\AdobeLayerNamer.zxp(output zxp path) d:\sign.p12(certificate path) 1(certificate password)
+```
 * Adobe Exchange Packager on http://www.adobeexchange.com/resources (please sign in so that you can see the content)
 
 ## Debugging Unsigned Extensions
@@ -139,12 +141,12 @@ If you load an extension whose debug port is 8088,  open the port from the Chrom
     Open the Developer tools from Chrome browser main menu by choosing View->Developer->Developer Tools
     Execute the following JS snippet in the Console:
 ```
-    TreeElement.prototype.isEventWithinDisclosureTriangle = function(event) {
-      var computedLeftPadding = 10;
-      if(window.getComputedStyle(this._listItemNode).getPropertyCSSValue) {
-        computedLeftPadding = window.getComputedStyle(this._listItemNode).getPropertyCSSValue("padding-left").getFloatValue(CSSPrimitiveValue.CSS_PX);
-      }
-      var left = this._listItemNode.totalOffsetLeft() + computedLeftPadding;
-      return event.pageX >= left && event.pageX <= left + this.arrowToggleWidth && this.hasChildren;
-    }
+TreeElement.prototype.isEventWithinDisclosureTriangle = function(event) {
+  var computedLeftPadding = 10;
+  if(window.getComputedStyle(this._listItemNode).getPropertyCSSValue) {
+    computedLeftPadding = window.getComputedStyle(this._listItemNode).getPropertyCSSValue("padding-left").getFloatValue(CSSPrimitiveValue.CSS_PX);
+  }
+  var left = this._listItemNode.totalOffsetLeft() + computedLeftPadding;
+  return event.pageX >= left && event.pageX <= left + this.arrowToggleWidth && this.hasChildren;
+}
 ```
