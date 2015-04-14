@@ -263,3 +263,12 @@ CEP 5.2 supports shortcut keys for html extensions. When focus is on HTML extens
 | Ctrl + X | Command + X | Cut |
 
 Other shortcut keys are handled by point products, such as pressing Ctrl + N to create a new document.
+
+# CEP JavaScript Programming
+## CEP JavaScript Libraries
+CEP JavaScript Libraries provide JavaScript APIs to access application and CEP information. 
+* CSInterface.js
+* Vulcan.js
+* AgoraLib.js
+
+Get them from <https://github.com/Adobe-CEP/CEP-Resources>. To use them, please include these JavaScript files in your HTML extension.
