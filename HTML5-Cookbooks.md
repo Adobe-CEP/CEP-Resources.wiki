@@ -272,3 +272,125 @@ CEP JavaScript Libraries provide JavaScript APIs to access application and CEP i
 * AgoraLib.js
 
 Get them from <https://github.com/Adobe-CEP/CEP-Resources>. To use them, please include these JavaScript files in your HTML extension.
+
+## API version
+The CEP JavaScript APIs keep changing with each new CEP release. The changes are guaranteed to be backward compatible. For newly added APIs, a version tag like "Since x.x.x" is added to its API comments indicating since which CEP version the APIs is available.
+
+You will need to check the version tag against the version of CEP integrated by the Adobe Product you are using to make sure the API you want to use is available. To do so, use CSInterface.getCurrentApiVersion() to retrieve the version of CEP integrated by the Adobe Product. Please note this API itself is available only since 4.2.0. If you get an error saying getCurrentApiVersion is undefined, then you are running in CEP 4.0 or 4.1. Otherwise, the value returned will tell you the version of CEP integrated by the Adobe product.
+
+## CEP Events
+CEP supports sending and receiving events within an extension, among extensions in application, and among extensions in different applications. Since both Flash and HTML extensions are based on the common communication layer with the same event data format, they could communicate with each other based on CEP event, and even they could communicate with native side as long as point products invoke PlugPlugAddEventListener/PlugPlugDispatchEvent accordingly to achieve this. 
+
+Like what we have for Flash extensions, there are dispatchEvent/addEventListener/removeEventListener APIs available in JavaScript world to dispatch and listen for events. Let's go through CEP event data format/structure, APIs to dispatch and listen event, and sample code snippet accordingly in JavaScript world.
+
+### CSEvent
+In terms of CSEvent, it just means CEP Event here. The data structure of CSEvent (CEP Event) in JavaScript is just the same as the one defined in Flash extension, as below.
+```
+/**
+ * Class CSEvent.
+ * You can use it to dispatch a standard CEP event.
+ *
+ * @param type        Event type.
+ * @param scope       The scope of event, can be "GLOBAL" or "APPLICATION".
+ * @param appId       The unique identifier of the application that generated the event. Optional.
+ * @param extensionId The unique identifier of the extension that generated the event. Optional.
+ *
+ * @return CSEvent object
+ */
+function CSEvent(type, scope, appId, extensionId)
+{
+    this.type = type;
+    this.scope = scope;
+    this.appId = appId;
+    this.extensionId = extensionId;
+};
+```
+You could create a CSEvent object and dispatch it by using CSInterface.dispatchEvent. Also you could access its property in your callback of CSInterface.addEventListener. Refer to the section addEventListener/dispatchEvent below for more details.
+
+### Listen for and Dispatch CSEvent 
+dispatchEvent/addEventListener/removeEventListener APIs are available in JavaScript world to dispatch and listen for CSEvent.
+#### addEventListener
+Here is the definition for addEventListener. Refer to CSInterface.js for more information.
+```
+/**
+ * Registers an interest in a CEP event of a particular type, and
+ * assigns an event handler.
+ * The event infrastructure notifies your extension when events of this type occur,
+ * passing the event object to the registered handler function.
+ *
+ * @param type     The name of the event type of interest.
+ * @param listener The JavaScript handler function or method.
+ * @param obj      Optional, the object containing the handler method, if any.
+ *         Default is null.
+ */
+CSInterface.prototype.addEventListener = function(type, listener, obj)
+```
+One thing needs to be mentioned here is both named and anonymous callback functions are supported in CSInterface.addEventListener. Here is an example of how to use named callback function in CSInterface.addEventListener:
+```
+function callback(event)
+{
+  console.log(“type=” + event.type + “, data=” + event.data);
+}
+     
+var csInterface = new CSInterface();
+csInterface.addEventListener(“com.adobe.cep.test”, callback); //invoke the function
+```
+Here is an example of how to use anonymous callback function in CSInterface.addEventListener.
+```
+    var csInterface = new CSInterface();
+    csInterface.addEventListener(“com.adobe.cep.test”, function (event)
+        {
+           console.log(“type=” + event.type + “, data=” + event.data);
+        }
+    ); // Anonymous function is the second parameter
+```
+Besides, like flash world, event.data could even be an object, i.e. you could use an object as event.data. If you use a JSON object as event data, there is a known issue that the data order will be messed up sometimes. A work around for this issue is using JSON.stringify() to convert this JSON object to a string first, and then add any prefix to this string like “<data>Your JSON string”. Here is an example on how to use it.
+```
+    var csInterface = new CSInterface();
+    csInterface.addEventListener(“com.adobe.cep.test”, function (event)
+        {
+           var obj = event.data;
+           console.log(“type=” + event.type + “, data.property1=” + obj.property1 + “, data.property2=” + obj.property2);
+        }
+    ); // Anonymous function is the second parameter
+```
+#### dispatchEvent
+Here is the definition for CSInterface.dispatchEvent. Refer to CSInterface.js for more details.
+```
+/**
+ * Triggers a CEP event programmatically. Yoy can use it to dispatch
+ * an event of a predefined type, or of a type you have defined.
+ *
+ * @param event A \c CSEvent object.
+ */
+CSInterface.prototype.dispatchEvent = function(event)
+```
+Here are three samples to demonstrate how to dispatch event in JavaScript. Firstly an example of how to dispatch event in JavaScript.
+```
+    var csInterface = new CSInterface();
+    var event = new CSEvent("com.adobe.cep.test", "APPLICATION");
+    event.data = "This is a test!";
+    cSInterface.dispatchEvent(event);
+```
+Another example of creating event object and setting property, then dispatch it. 
+```
+    var csInterface = new CSInterface();
+    var event = new CSEvent();
+    event.type = "com.adobe.cep.test";
+    event.scope = "APPLICATION";
+    event.data = "This is a test!";
+    cSInterface.dispatchEvent(event);
+```
+An example of dispatching an event whose data is an object.
+```
+    var event = new CSEvent("com.adobe.cep.test", "APPLICATION");
+    var obj = new Object();
+    obj.a = "a";
+    obj.b = "b";
+    event.data = obj;
+    cSInterface.dispatchEvent(event);
+```
+### Communication between Flash and Html extensions
+CEP event based communication between Flash and Html extensions is simple, as long as the event data is string. You could simply use API of dispatching and listening event accordingly.
+
+If you dispatch an event whose data is an object in Javascript and handle it in Flash side, then you need a little bit conversion work to do in Flash extension. Since in JavaScript the object is serialized as JSON string, you need to deserialize it to be an XML-based object in Flash side. Vice versa, if you dispatch an event whose data is an object in Flash and handle it in JavaScript side, you need to deserialize it from XML to be JSON-based object in JavaScript side. Anyway, considering that usage of Flash extension is down, therefore the communication between Flash and Html extension is limited, and object-based event data is very limited.
