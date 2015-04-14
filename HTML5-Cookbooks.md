@@ -1,0 +1,135 @@
+This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative Cloud applications.
+
+# CEP Extensions
+CEP (formerly CSXS) Extensions extend the functionality of the host application that they run in. Extensions are loaded into applications through the PlugPlug Library architecture.
+Starting from CEP 4.0, HTML/JavaScript technology can be used to develop extensions.
+
+#Extension Types
+Currently there are four types of CEP extensions that can be created - Panel, Modal Dialog, Modeless Dialog and invisible extension.
+* The Panel type of extension behaves like any other application panel. It can be docked, participates in workspaces, has fly-out menus, and is re-opened at start-up if open at shutdown. The corresponding type identifier in the extension manifest is **Panel**.
+* The Modal Dialog type opens a new window and forces the user to interact with the window before returning control to the host application. The corresponding type identifier in the extension manifest is **ModalDialog**. 
+* The Modeless Dialog type opens a new window but doesn't force the user to interact with it. The corresponding type identifier in the extension manifest is **Modeless**.
+* The invisible extension is the one that remains hidden and never becomes visible during its whole life cycle. Read "Invisible HTML Extensions" for more details.
+
+Extensions can be installed by clients using Extension Manager or [Adobe Exchange](http://www.adobeexchange.com/).
+
+# Chromium Embedded Framework (CEF)
+CEP is based on the Chromium Embedded Framework version 3 (CEF3). You can find more information about CEF on http://code.google.com/p/chromiumembedded/.
+We currently use CEF version: CEF 3, branch 1453, revision 1339
+
+# Browser Features supported by CEP
+## HTML5
+CEP currently supports the following HTML5 features:
+* Video
+* Audio
+* Drag and Drop
+* Canvas
+* SVG
+* Web Workers
+* Web Storage
+* Web SQL Database
+* Application Cache
+* Server sent events
+* Form input types
+* Form elements
+* Form attributes
+* File API
+
+## HTTP Cookies
+CEP supports two kinds of cookies:
+* Session Cookies - Temporary in-memory cookie which will expire and disappear when user closes extension
+* Persistent Cookies - No expiry date or validity interval, stored in the user's file system
+
+Persistent Cookies location:  
+**CEP 5.x**  
+Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cache\  
+Mac: /Users/USERNAME/Library/Logs/CSXS/cep_cache/  
+**CEP 6.x**  
+Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cache\  
+Mac: /Users/USERNAME/Library/Caches/CSXS/cep_cache/  
+
+Each persistent cookie is a file. File name is HostID_HostVersion_ExtensionName, such as PHXS_15.0.0_com.adobe.extension1.
+
+# Development and Debugging
+## Development Machine Setup
+CEP HTML Extensions can be developed on both Windows and Mac platforms. The development machine needs to have the following applications in order to successfully develop CSXS extensions:
+* Adobe Creative Suite applications supporting CEP HTML extensions.
+* HTML Extension Builder.(Nice to have, but not mandatory). HTML Extension Builder is a tool set built on top of Eclipse and can be used for developing and debugging HTML extensions. Please download the Extension Builder 3 from http://labs.adobe.com/technologies/extensionbuilder3/
+* Adobe ExtendScript Tool Kit (This tool kit is installed with all Creative Suite applications).
+* Adobe Extension Manager
+
+## Signing Extensions
+Before you sign the extensions, you need to get or create the certificate file. Configurator and Adobe Exchange Packer can create certificates. The developer can get all the required information from https://www.adobeexchange.com/resources/7#overview (please sign in so that you can see the content).
+
+Three tools can be used to sign a HTML5 extension.
+
+* Extension Builder 3 on http://labs.adobe.com/downloads/extensionbuilder3.html
+* CC Extensions Signing Toolkit (also on above labs web site)
+Here is an example of using CC Extension signing toolkit:  
+    `ccextensionswin64.exe -sign "d:\Adobe Layer Namer\Adobe Layer Namer\"(input extension path) d:\AdobeLayerNamer.zxp(output zxp path) d:\sign.p12(certificate path) 1(certificate password) ` 
+* Adobe Exchange Packager on http://www.adobeexchange.com/resources (please sign in so that you can see the content)
+
+## Debugging Unsigned Extensions
+If you are in the midst of development and are not using HTML Extension Builder for debug workflows and want to bypass the need to sign your extensions, you can bypass the check for extension signature by editing the CSXS preference properties file, located at:  
+**Win:** regedit > HKEY_CURRENT_USER/Software/Adobe/CSXS.6, then add a new entry PlayerDebugMode of type "string" with the value of "1".  
+**Mac:** In the terminal, type: defaults write com.adobe.CSXS.6 PlayerDebugMode 1 (The plist is also located at /Users/<username>/Library/Preferences/com.adobe.CSXS.6.plist)
+
+These entries will enable debug extensions to be displayed in the host applications.
+
+##Remote Debugging
+CEP supports remote debugging for html extensions from 5.0. Create and put a “.debug” file to the extension root directory such as Test_Extension\.debug. The .debug file contains remote debug ports. Developers must create this file and use valid debug ports.
+".debug" is a special file name for both Windows and Mac platform, it has to be created by command line.  
+On Windows, use "copy con .debug" and "Ctrl+Z" to create an empty file.  
+On Mac, use "touch .debug" to create an empty file.
+
+The value of Port should be between 1024 and 65535 (not include 65535), otherwise remote debuggingwill not work. One extension bundle may have multiple extensions so the .debug file can specify debug ports for each extension. Here is an example file.
+
+    <?xml version="1.0" encoding="UTF-8"?>
+    <ExtensionList>
+        <Extension Id="com.adobe.CEPHTMLTEST.Panel1">
+            <HostList>
+                <Host Name="PHXS" Port="8000"/>
+                <Host Name="IDSN" Port="8001"/>
+                <Host Name="AICY" Port="8002"/>
+                <Host Name="ILST" Port="8003"/>
+                <Host Name="PPRO" Port="8004"/>
+                <Host Name="PRLD" Port="8005"/>
+                <Host Name="FLPR" Port="8006"/>
+            </HostList>
+        </Extension>
+        <Extension Id="com.adobe.CEPHTMLTEST.Panel2">
+            <HostList>
+                <Host Name="PHXS" Port="8100"/>
+                <Host Name="IDSN" Port="8101"/>
+                <Host Name="AICY" Port="8102"/>
+                <Host Name="ILST" Port="8103"/>
+                <Host Name="PPRO" Port="8104"/>
+                <Host Name="PRLD" Port="8105"/>
+                <Host Name="FLPR" Port="8106"/>
+            </HostList>
+        </Extension>
+        <Extension Id="com.adobe.CEPHTMLTEST.ModalDialog">
+            <HostList>
+                <Host Name="PHXS" Port="8200"/>
+                <Host Name="IDSN" Port="8201"/>
+                <Host Name="AICY" Port="8202"/>
+                <Host Name="ILST" Port="8203"/>
+                <Host Name="PPRO" Port="8204"/>
+                <Host Name="PRLD" Port="8205"/>
+                <Host Name="FLPR" Port="8206"/>
+            </HostList>
+        </Extension>
+        <Extension Id="com.adobe.CEPHTMLTEST.Modeless">
+            <HostList>
+                <Host Name="PHXS" Port="8300"/>
+                <Host Name="IDSN" Port="8301"/>
+                <Host Name="AICY" Port="8302"/>
+                <Host Name="ILST" Port="8303"/>
+                <Host Name="PPRO" Port="8304"/>
+                <Host Name="PRLD" Port="8305"/>
+                <Host Name="FLPR" Port="8306"/>
+            </HostList>
+        </Extension>
+    </ExtensionList>
+
+If you load an extension whose debug port is 8088,  open the port from the Chrome browser by using URL http://localhost:8088/.
