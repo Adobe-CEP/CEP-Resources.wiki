@@ -394,3 +394,17 @@ An example of dispatching an event whose data is an object.
 CEP event based communication between Flash and Html extensions is simple, as long as the event data is string. You could simply use API of dispatching and listening event accordingly.
 
 If you dispatch an event whose data is an object in Javascript and handle it in Flash side, then you need a little bit conversion work to do in Flash extension. Since in JavaScript the object is serialized as JSON string, you need to deserialize it to be an XML-based object in Flash side. Vice versa, if you dispatch an event whose data is an object in Flash and handle it in JavaScript side, you need to deserialize it from XML to be JSON-based object in JavaScript side. Anyway, considering that usage of Flash extension is down, therefore the communication between Flash and Html extension is limited, and object-based event data is very limited.
+
+### Handling Window State Change Events - Extensions
+Unlike Flash extension, Html extension does not support Window State Change Events.
+
+### Standard Events in Point Products
+The following table lists the standard events currently supported by Point Products:
+
+| Event Type | Description | Event Parameter | PHXS | IDSN | ILST | FLPR | PPRO | PRLD |  
+| ------------- | ------------- | ------------ | ------- | ------- | ------- | ------- | ------- | ------- |  
+| documentAfterActivate | Event fired when a document has been activated (after new/open document;after document has retrieved focus). | URL to the active document. If the doc was not save,  the NAME will be set instead of the URL. | | :white_check_mark: | :white_check_mark: | | | |  
+| documentAfterDeactivate | Event fired when the active document has been de-activated. (after document loses focus) | URL to the active document. If the doc was not save,  the name will be set instead of the URL.| :white_check_mark: | :white_check_mark: | :white_check_mark: | | | | 
+| applicationBeforeQuit | Event fired when the application got the signal to start to terminate. | none | | :white_check_mark: | | | | |  
+| applicationActivate | Event fired when the Application got an "activation" event from the OS. | none | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: (on Mac) | :white_check_mark: (on Mac)|
+| documentAfterSave| Event fired after the document has been saved | URL to the saved document. | :white_check_mark: | :white_check_mark: | | | | |
