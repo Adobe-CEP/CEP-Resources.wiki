@@ -41,14 +41,10 @@ CEP supports two kinds of cookies:
 * Persistent Cookies - No expiry date or validity interval, stored in the user's file system
 
 Persistent Cookies location:  
-**CEP 5.x**  
 Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cache\  
 Mac: /Users/USERNAME/Library/Logs/CSXS/cep_cache/  
-**CEP 6.x**  
-Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cache\  
-Mac: /Users/USERNAME/Library/Caches/CSXS/cep_cache/  
 
-Each persistent cookie is a file. File name is HostID_HostVersion_ExtensionName, such as PHXS_15.0.0_com.adobe.extension1.
+Each persistent cookie is a file. File name is HostID_HostVersion_ExtensionName, such as PHXS_14.0.0_com.adobe.extension1.
 
 # Development and Debugging
 ## Development Machine Setup
@@ -73,18 +69,18 @@ ccextensionswin64.exe -sign "d:\Adobe Layer Namer\Adobe Layer Namer\"(input exte
 
 ## Debugging Unsigned Extensions
 If you are in the midst of development and are not using HTML Extension Builder for debug workflows and want to bypass the need to sign your extensions, you can bypass the check for extension signature by editing the CSXS preference properties file, located at:  
-**Win:** regedit > HKEY_CURRENT_USER/Software/Adobe/CSXS.6, then add a new entry PlayerDebugMode of type "string" with the value of "1".  
-**Mac:** In the terminal, type: defaults write com.adobe.CSXS.6 PlayerDebugMode 1 (The plist is also located at /Users/<username>/Library/Preferences/com.adobe.CSXS.6.plist)
+**Win:** regedit > HKEY_CURRENT_USER/Software/Adobe/CSXS.5, then add a new entry PlayerDebugMode of type "string" with the value of "1".  
+**Mac:** In the terminal, type: defaults write com.adobe.CSXS.5 PlayerDebugMode 1 (The plist is also located at /Users/<username>/Library/Preferences/com.adobe.CSXS.5.plist)
 
 These entries will enable debug extensions to be displayed in the host applications.
 
 ##Remote Debugging
-CEP supports remote debugging for html extensions from 5.0. Create and put a “.debug” file to the extension root directory such as Test_Extension\.debug. The .debug file contains remote debug ports. Developers must create this file and use valid debug ports.
+CEP supports remote debugging for html extensions. Create and put a “.debug” file to the extension root directory such as Test_Extension\.debug. The .debug file contains remote debug ports. Developers must create this file and use valid debug ports.
 ".debug" is a special file name for both Windows and Mac platform, it has to be created by command line.  
 On Windows, use "copy con .debug" and "Ctrl+Z" to create an empty file.  
 On Mac, use "touch .debug" to create an empty file.
 
-The value of Port should be between 1024 and 65535 (not include 65535), otherwise remote debuggingwill not work. One extension bundle may have multiple extensions so the .debug file can specify debug ports for each extension. Here is an example file.
+The value of Port should be between 1024 and 65535 (not include 65535), otherwise remote debugging will not work. One extension bundle may have multiple extensions so the .debug file can specify debug ports for each extension. Here is an example file.
 
     <?xml version="1.0" encoding="UTF-8"?>
     <ExtensionList>
@@ -150,3 +146,110 @@ TreeElement.prototype.isEventWithinDisclosureTriangle = function(event) {
   return event.pageX >= left && event.pageX <= left + this.arrowToggleWidth && this.hasChildren;
 }
 ```
+
+# Where are the log files
+## PlugPlug Logs
+Log files with useful debug information are created for each of the applications supporting CEP extensions. These files are generated with the naming convention as csxs<versionNumber>-<HostID>.log. For Illustrator, the log file is csxs5-ILST.log. The platform-specific locations for the log files are as follows:
+```
+Win: C:\Users\USERNAME\AppData\Local\Temp
+Mac: /Users/USERNAME/Library/Logs/CSXS
+```
+Logging levels can be modified as per the following levels:
+* 0 - Off (No logs are generated)
+* 1 - Error (the default logging value)
+* 2 - Warn
+* 3 - Info
+* 4 - Debug
+* 5 - Trace
+* 6 - All
+The LogLevel key can be updated at the following location (The application should be restarted for the log level changes to take effect):
+```
+Win: regedit > HKEY_CURRENT_USER/Software/Adobe/CSXS.5
+Mac: /Users/USERNAME/Library/Preferences/com.adobe.CSXS.5.plist
+```
+For example on Mac, in the terminal do:
+```
+sudo plutil -convert xml1 ~/Library/Preferences/com.adobe.CSXS.5.plist
+open -a TextEdit ~/Library/Preferences/com.adobe.CSXS.5.plist
+// make changes in TextEdit and Save
+sudo plutil -convert binary1 ~/Library/Preferences/com.adobe.CSXS.5.plist
+```
+# Where are the Extensions
+To run an extension, copy it into the shared extensions folder on disk.
+**System extension folder**
+```
+Win: C:\Program Files (x86)\Common Files\Adobe\CEP\extensions
+Mac: /Library/Application Support/Adobe/CEP/extensions
+```
+**Per-user extension folder**
+```
+Win: C:\<username>\AppData\Roaming\Adobe\CEP\extensions
+Mac: ~/Library/Application Support/Adobe/CEP/extensions
+```
+# Extension Manifest
+The manifest.xml file is required for every extension and provides the necessary information to configure a CEP extension. ExtensionManifest is the root element of the manifest.xml file. Extensions, ExtensionList, and DispatchList are the three child elements of the ExtensionManifest root element.
+## Extension Manifest XSD
+To check if the extension's manifest is in sync with the latest schema, perform the following steps:
+* Download the latest schema (ExtensionManifest_v_5_0.xsd).
+* Navigate to http://tools.decisionsoft.com/schemaValidate/
+* Upload the schema and your latest ExtensionManifest.
+* Hit validate
+
+## Important Manifest Change for CEP 5.0 Extensions
+Make sure correct point product versions are used. Here is an example.
+```
+<HostList>
+    <Host Name="PHXS" Version="[15.0,15.9]"/>
+    <Host Name="PHSP" Version="[15.0,15.9]"/>
+</HostList>
+```
+This will support Photoshop version 15.0 up to, and including, 15.9. If you use the following syntax then you are supporting releases up to 15.9 but not including 15.9
+```
+<HostList>
+    <Host Name="PHXS" Version="[15.0,15.9)"/>
+    <Host Name="PHSP" Version="[15.0,15.9)"/>
+</HostList>
+```
+Make sure correct CEP version is used.
+```
+<RequiredRuntimeList>
+    <RequiredRuntime Name="CSXS" Version="5.0"/>
+</RequiredRuntimeList>
+```
+## Extension Size
+You can specify extension size, max size and min size in extension manifest. Size is mandatory; max size and min size are optional.
+A modal or modeless dialog is resizable if there are max size and min size, otherwise it is un-resizable. When you move mouse pointer over dialog border, CEP shows different cursor for resizable and un-resizable dialogs.
+```
+<Geometry>
+    <Size>
+        <Height>580</Height>
+        <Width>1000</Width>
+    </Size>
+    <MaxSize>
+        <Height>800</Height>
+        <Width>1200</Width>
+    </MaxSize>
+    <MinSize>
+        <Height>400</Height>
+        <Width>600</Width>
+    </MinSize>
+</Geometry>
+```
+## High DPI Panel Icons
+In high DPI display mode, panel extensions may want to use high DPI icons. You set these icons in extensions manifest.
+```
+<Icons>
+ <Icon Type="Normal">./images/IconLight.png</Icon>
+ <Icon Type="RollOver">./images/IconLight.png</Icon>
+ <Icon Type="DarkNormal">./images/IconDark.png</Icon>
+ <Icon Type="DarkRollOver">./images/IconDark.png</Icon>
+</Icons>
+```
+You pack both normal icon files (IconLight.png and IconDark.png) and high DPI icon files (IconLight@2X.png and IconDark@2X.png) in your extension.
+Host applications will be able to find and use
+* IconLight.png and IconDark.png for normal display
+* IconLight@2X.png and IconDark@2X.png for 200% high DPI display
+
+@2X.ext is the industry standard. Please see more details on https://developer.apple.com/library/ios/qa/qa1686/_index.html.
+
+_Please note that Photoshop supports _x2.ext format._
