@@ -858,3 +858,84 @@ In addition, there are some limitations of WebRTC support in CEP 5.0 runtime due
 | 1144 | CEF3 does not support RTCPeerConnection | https://code.google.com/p/chromiumembedded/issues/detail?id=1144	| Created by CEP. This is a bug on 1453 branch, has been fixed on 1547 and later. |
 | 1151 | CEF3: Mac: Process is blocked to quit when iframe is using WebRTC | https://code.google.com/p/chromiumembedded/issues/detail?id=1151&start=100 | Created by CEP. |
 |1153 | CEF3: Win: Can not show https://apprtc.appspot.com | https://code.google.com/p/chromiumembedded/issues/detail?id=1153&start=100 | Created by CEP. |
+
+# Scroll bar tips
+On Mac, scroll bars of panel are smartly hidden by OS (since Lion by design). It can be always shown by settings as below. 
+1. Click the Apple menu at the top-left of the screen, then select System Preferences.
+2. Next, select the General preferences pane; it’s the very first one, up at the top.
+3. Under the “Show scroll bars” heading, you’ll find three options: “Automatically based on input device,” “When scrolling,” and “Always.” Chose "Always."
+
+# Invisible HTML Extensions
+An HTML extension can be invisible during its whole life cycle. This means
+* It always runs invisibly in the background
+* It is never visible
+
+To make an HTML extension invisible
+1. Set extension manifest version to "5.0" or higher.
+2. Specify its window type as 'Custom' in the manifest file.
+3. Set <AutoVisible> to false in the manifest file.
+4. If you do not want the extension to appear in the Window->Extensions menu, do not add the <Menu> tag.
+5. If you want the extension to start on specific types of events, specify those events using <StartOn> tag.
+
+Here is an example:
+```
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ExtensionManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ExtensionBundleId="IamInvisible" ExtensionBundleVersion="1.0" Version="5.0">
+    <ExtensionList>
+        <Extension Id="IamInvisible" Version="1.0"/>
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <Host Name="PHXS" Version="13.0"/>
+        </HostList>
+        <LocaleList>
+            <Locale Code="All"/>
+        </LocaleList>
+        <RequiredRuntimeList>
+            <RequiredRuntime Name="CSXS" Version="5.0"/>
+        </RequiredRuntimeList>
+    </ExecutionEnvironment>
+    <DispatchInfoList>
+        <Extension Id="IamInvisible">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./html/index.html</MainPath>
+                </Resources>
+                <Lifecycle>
+                    <AutoVisible>false</AutoVisible>
+                    <StartOn>
+                        <!-- Photoshop dispatches this event on startup -->
+                        <Event>applicationActivate</Event>
+                        <!-- Premiere Pro dispatches this event on startup -->
+                        <Event>com.adobe.csxs.events.ApplicationActivate</Event>
+                        <!-- You can add more events -->
+                        <Event>another_event</Event>
+                    </StartOn>
+                </Lifecycle>
+                <UI>
+                    <Type>Custom</Type>
+                    <Geometry>
+                        <Size>
+                            <Height>1</Height>
+                            <Width>1</Width>
+                        </Size>
+                    </Geometry>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+</ExtensionManifest>
+```
+One important thing to note is that not all host applications support Invisible HTML Extension. See table below for more information:
+
+| PP | Supports Invisible Extension | Misc. |
+| ----- | ----- | ----- |
+| Photoshop | :white_check_mark: | |
+| Premiere Pro | :white_check_mark: | |
+| Prelude | :white_check_mark: | |
+| Flash Pro | :white_check_mark: | |
+| InDesign | | Doesn't work at all because InDesign doesn't support 'Custom' window type. |
+| InCopy | | Doesn't work at all because InCopy doesn't support 'Custom' window type. |
+| Illustrator| | The invisible extension is shown as a visible panel. Possibly that Illustrator treated the 'Custom' window type as 'Panel'. One possible workaround is to use the 'Modeless' window type instead of 'Custom'. However, under certain situations (someone calls PlugPlugLoadExtension for example), the extension will become visible. |
+
+
