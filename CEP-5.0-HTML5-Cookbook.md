@@ -793,3 +793,68 @@ Extension/
 When CSInterface.initResourceBundle() is called, CEP uses the app UI locale (not app locale) reported by PP to load localized resources. If there is no localized resources for an app UI locale, for example fr_MA, then CEP will fallback to use message.properties located under the “locale” folder.
 
 With MENA feature, PPs map en_AE/en_IL to en_US and fr_MA to fr_FR for app UI locale. In this case, for en_AE and en_IL build of PP, en_US resources will be used if provided and for fr_MA build of PP, fr_FR resources will be used if provided. What extension developers need to do in this case is to provide en_US version of resources for en_AE/en_IL and fr_FR version of resources for fr_MA.
+
+# Video/Audio Playback
+CEP 5.0 supports playing video and audio encoded in below formats
+
+| Format | MIME-Type | Misc. |
+| ----- | ----- | ----- |
+| MP4 |	video/mp4 | MPEG 4 files with H.264 video codec and AAC audio codec |
+| Ogg |	video/ogG | Ogg files with Theora video codec and Vorbis audio codec |
+| mp3 |	audio/mpeg | |
+
+Here is an example of playing video in your extension
+```
+<video poster="http://www.html5rocks.com/en/tutorials/video/basics/star.png" controls>
+    <source src="http://www.html5rocks.com/en/tutorials/video/basics/Chrome_ImF.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/>
+</video>
+```
+One thing to note is that because HTML extensions are hosted in integrating application's windows, video cannot be played in full-screen mode.
+
+# WebRTC
+WebRTC is targeting to serve stream audio, video capture, like online video conference. In detail, refer to <http://www.webrtc.org/>. WebRTC is not enabled by default. To enable it, the schema below needS to be added in the manifest file. In detail, refer to Customize CEF command parameters.
+```
+<CEFCommandLine>
+    <Parameter>--enable-media-stream</Parameter>
+</CEFCommandLine>
+```
+For WebRTC related development, CEP runtime just keeps the same experiences as the usage in Chrome. Below is a sample script to demonstrate how to use it in Html pages of extension.
+```
+<video id="basic-stream" autoplay></video>
+ 
+<script>
+function errorCallback(e) {
+    if (e.code == 1) {
+        alert('User denied access to their camera');
+    } else {
+        alert('getUserMedia() not supported in your browser.');
+    }
+}
+var video = document.querySelector('#basic-stream');
+var localMediaStream = null;
+if (navigator.getUserMedia) {
+    navigator.getUserMedia('video', function(stream) {
+    video.src = stream;
+    video.controls = true;
+    localMediaStream = stream;
+    }, errorCallback);
+} else if (navigator.webkitGetUserMedia) {
+    navigator.webkitGetUserMedia({video: true}, function(stream) {
+                        video.src = window.URL.createObjectURL(stream);
+                        video.controls = true;
+                        localMediaStream = stream;
+    }, errorCallback);
+}
+</script>
+```
+For more samples, refer to http://www.html5rocks.com/en/tutorials/getusermedia/intro/.
+
+In addition, there are some limitations of WebRTC support in CEP 5.0 runtime due to known issues in CEF3 as below.
+
+| Issue. No | Description | Link | Comments |
+| ----- | ----- | ----- | ----- |
+| 1065 | Add support for webrtc based screen sharing/capturing | https://code.google.com/p/chromiumembedded/issues/detail?id=1065,  http://www.magpcss.org/ceforum/viewtopic.php?f=6&t=10982 | |
+| 1139 | cefclient w/OSR hangs on exit with the WebRTC Reference App | https://code.google.com/p/chromiumembedded/issues/detail?id=1139&q=WebRTC | |
+| 1144 | CEF3 does not support RTCPeerConnection | https://code.google.com/p/chromiumembedded/issues/detail?id=1144	| Created by CEP. This is a bug on 1453 branch, has been fixed on 1547 and later. |
+| 1151 | CEF3: Mac: Process is blocked to quit when iframe is using WebRTC | https://code.google.com/p/chromiumembedded/issues/detail?id=1151&start=100 | Created by CEP. |
+|1153 | CEF3: Win: Can not show https://apprtc.appspot.com | https://code.google.com/p/chromiumembedded/issues/detail?id=1153&start=100 | Created by CEP. |
