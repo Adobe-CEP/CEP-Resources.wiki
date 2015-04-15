@@ -938,4 +938,96 @@ One important thing to note is that not all host applications support Invisible 
 | InCopy | | Doesn't work at all because InCopy doesn't support 'Custom' window type. |
 | Illustrator| | The invisible extension is shown as a visible panel. Possibly that Illustrator treated the 'Custom' window type as 'Panel'. One possible workaround is to use the 'Modeless' window type instead of 'Custom'. However, under certain situations (someone calls PlugPlugLoadExtension for example), the extension will become visible. |
 
+# Customize CEF Command Line Parameters
+Chromium/CEF command line parameters can be passed to CEPHtmlEngine, like `--enable-media-stream`.
 
+Available Chromium command line parameters can be found on http://peter.sh/experiments/chromium-command-line-switches/. Not all parameters are supported in CEPHtmlEngine due to limitation of its based library CEF3. But most should apply.
+
+To use CEF command line parameters
+1. Set manifest version to 5.0.
+2. Add `<CEFCommandLine><Parameter>--param1<Parameter/> ... </CEFCommandLine>` in manifest.
+3. For key=value parameter, add `<CEFCommandLine><Parameter>--param1=value1<Parameter/> ... </CEFCommandLine>` in manifest.
+
+Here is an example.
+```
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ExtensionManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ExtensionBundleId="xx.yy.zz" ExtensionBundleVersion="1.0" Version="5.0">
+    <ExtensionList>
+        <Extension Id="xx.yy.zz" Version="1.0"/>
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <Host Name="PHXS" Version="13.0"/>
+            <Host Name="PPRO" Version="6.0"/>
+        </HostList>
+        <LocaleList>
+            <Locale Code="All"/>
+        </LocaleList>
+        <RequiredRuntimeList>
+            <RequiredRuntime Name="CSXS" Version="5.0"/>
+        </RequiredRuntimeList>
+    </ExecutionEnvironment> 
+    <DispatchInfoList>
+        <Extension Id="xx.yy.zz">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./html/index.html</MainPath>
+                    <CEFCommandLine>
+                        <Parameter>--enable-media-stream</Parameter>
+                    </CEFCommandLine>
+                </Resources>
+                ...
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+</ExtensionManifest>
+```
+## Commonly used CEF command parameters:
+
+| Parameters | Notes |
+| ----- | ----- |
+| --enable-media-stream | Enable media (WebRTC audio/video) streaming. |
+| --enable-speech-input | Enable speech input (x-webkit-speech). |
+| --ignore-certificate-errors |	Ignore SSL certificate errors |
+| --persist-session-cookies | Persist session cookies. |
+| --disable-image-loading | Disable loading of images from the network. A cached image will still be rendered if requested. |
+| --disable-javascript-open-windows | Disable opening of windows via JavaScript. |
+| --disable-javascript-close-windows | Disable closing of windows via JavaScript. |
+| --disable-javascript-access-clipboard | Disable clipboard access via JavaScript. |
+| --enable-caret-browsing | Enable caret browsing. |
+| --proxy-auto-detect | This tells Chrome to try and automatically detect your proxy configuration. See more info on http://www.chromium.org/developers/design-documents/network-settings. If you use this parameter in extension, you might not be able to use Charles Proxy (http://www.charlesproxy.com) to capture network traffic on Mac platform, or you might need to configure Charles Proxy properly. Windows platform is not affected. |
+| --user-agent | A string used to override the default user agent with a custom one. |
+| --disable-application-cache |	Disable the ApplicationCache. |
+| --nodejs-disabled | Disable NodeJS |
+
+# Html Extension Persistent
+The purpose of persistent is to prevent reloading of the Html extension when it is closed or hidden. Photoshop has provided persistent since the version of 14.2.
+
+To make a Html extension persistent in Photoshop
+1. Upgrade Photoshop version to 14.2 or later 
+2. Dispatch the event com.adobe.PhotoshopPersistent from Html extension to Photoshop to request persistent
+
+The sample code in extension is like below
+```
+function Persistent(inOn) {
+    if (inOn) {
+        var event = new CSEvent("com.adobe.PhotoshopPersistent", "APPLICATION");
+    } else {
+        var event = new CSEvent("com.adobe.PhotoshopUnPersistent", "APPLICATION");
+    }
+    event.extensionId = gExtensionId;
+    csInterface.dispatchEvent(event);
+ }
+  
+Persistent(true); //persistent to prevent extension from unloading
+…
+Persistent(false); //unpersistent
+```
+# FullScreen API in HtmlExtension
+CEP Html extension runtime has not supported fullscreen API yet. The reason is its based library CEF3 does not support fullscreen API, according to https://code.google.com/p/chromiumembedded/issues/detail?id=562
+
+# Open URL link in default browser
+In Html extension, URL link could be opened in the default browser by calling `window.cep.util.openURLInDefaultBrowser(‘http://example.com')`, like
+``` 
+<li><button onclick="window.cep.util.openURLInDefaultBrowser('http://www.adobe.com')">Open browser</button></li>
+```
