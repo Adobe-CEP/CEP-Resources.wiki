@@ -6,6 +6,21 @@ This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative
 * [Browser features supported by CEP](#browser)
 * [Development and debugging](#development_debugging)
 * [Where are the log files?](#log_files)
+* [Where are the extensions?](#extensions_location)
+* [Extension manifest](#extension_manifest)
+* [CEP JavaScript programming](#cep_javascript_programming)
+* [Other JavaScript APIs](#other_javascript_apis)
+* [Localization](#localization)
+* [Video/Audio](#video_audio)
+* [Web RTC](#webrtc)
+* [Scrollbar Tips](#scrollbar)
+* [Invisible extensions](#invisible)
+* [Customize CEF command line parameters](#command_line_parameters)
+* [HTML extension persistent](#persistent)
+* [Fullscreen support](#fullscreen)
+* [Open URL in default browser](#open_url)
+* [Interaction between extension and PP during extension unload](#unload)
+* [Use Node.js APIs](#node)
 
 <a name="cep_extensions"></a>
 # CEP Extensions
@@ -86,7 +101,7 @@ If you are in the midst of development and are not using HTML Extension Builder 
 
 These entries will enable debug extensions to be displayed in the host applications.
 
-##Remote Debugging
+## Remote Debugging
 CEP supports remote debugging for html extensions. Create and put a “.debug” file to the extension root directory such as Test_Extension\.debug. The .debug file contains remote debug ports. Developers must create this file and use valid debug ports.
 ".debug" is a special file name for both Windows and Mac platform, it has to be created by command line.  
 On Windows, use "copy con .debug" and "Ctrl+Z" to create an empty file.  
@@ -185,6 +200,7 @@ For example on Mac, in the terminal do:
 ```
 defaults write com.adobe.CSXS.5 LogLevel <loglevel>
 ```
+<a name="extensions_location"></a>
 # Where are the Extensions
 To run an extension, copy it into the shared extensions folder on disk.
 **System extension folder**
@@ -197,6 +213,7 @@ Mac: /Library/Application Support/Adobe/CEP/extensions
 Win: C:\<username>\AppData\Roaming\Adobe\CEP\extensions
 Mac: ~/Library/Application Support/Adobe/CEP/extensions
 ```
+<a name="extension_manifest"></a>
 # Extension Manifest
 The manifest.xml file is required for every extension and provides the necessary information to configure a CEP extension. ExtensionManifest is the root element of the manifest.xml file. Extensions, ExtensionList, and DispatchList are the three child elements of the ExtensionManifest root element.
 ## Extension Manifest XSD
@@ -278,6 +295,7 @@ CEP 5.2 supports shortcut keys for html extensions. When focus is on HTML extens
 
 Other shortcut keys are handled by point products, such as pressing Ctrl + N to create a new document.
 
+<a name="cep_javascript_programming"></a>
 # CEP JavaScript Programming
 ## CEP JavaScript Libraries
 CEP JavaScript Libraries provide JavaScript APIs to access application and CEP information. 
@@ -591,6 +609,8 @@ Use this function to add a event handler that will be called when calling extens
     CSLibrary.setScaleFactorChangedHandler(window.scaleFactorHandler);
 ```
 CEP 5.2 supports HiDPI on Windows.
+
+<a name="other_javascript_apis"></a>
 # Other JavaScript APIs
 The JavaScript engine in CEPHTMLEngine had been extended to provide some APIs, including:
 * local file access
@@ -676,6 +696,7 @@ var result = window.cep.process.createProcess("usr/X11/bin/xterm");
 ```
 You could use other APIs like delete folder, rename folder, set file permission, delete file, show file open dialog, quit process, etc.
 
+<a name="localization"></a>
 # Localization
 In order to support localization, both the extension and the host application must provide locale information. There are two distinct types of locale information.
 * The License Locale (returned as the applicationLocale by the AMT library)
@@ -808,6 +829,7 @@ When CSInterface.initResourceBundle() is called, CEP uses the app UI locale (not
 
 With MENA feature, PPs map en_AE/en_IL to en_US and fr_MA to fr_FR for app UI locale. In this case, for en_AE and en_IL build of PP, en_US resources will be used if provided and for fr_MA build of PP, fr_FR resources will be used if provided. What extension developers need to do in this case is to provide en_US version of resources for en_AE/en_IL and fr_FR version of resources for fr_MA.
 
+<a name="video_audio"></a>
 # Video/Audio Playback
 CEP 5.0 supports playing video and audio encoded in below formats
 
@@ -825,6 +847,7 @@ Here is an example of playing video in your extension
 ```
 One thing to note is that because HTML extensions are hosted in integrating application's windows, video cannot be played in full-screen mode.
 
+<a name="webrtc"></a>
 # WebRTC
 WebRTC is targeting to serve stream audio, video capture, like online video conference. In detail, refer to <http://www.webrtc.org/>. WebRTC is not enabled by default. To enable it, the schema below needS to be added in the manifest file. In detail, refer to Customize CEF command parameters.
 ```
@@ -873,12 +896,14 @@ In addition, there are some limitations of WebRTC support in CEP 5.0 runtime due
 | 1151 | CEF3: Mac: Process is blocked to quit when iframe is using WebRTC | https://code.google.com/p/chromiumembedded/issues/detail?id=1151&start=100 | Created by CEP. |
 |1153 | CEF3: Win: Can not show https://apprtc.appspot.com | https://code.google.com/p/chromiumembedded/issues/detail?id=1153&start=100 | Created by CEP. |
 
+<a name="scrollbar"></a>
 # Scroll bar tips
 On Mac, scroll bars of panel are smartly hidden by OS (since Lion by design). It can be always shown by settings as below. 
 1. Click the Apple menu at the top-left of the screen, then select System Preferences.
 2. Next, select the General preferences pane; it’s the very first one, up at the top.
 3. Under the “Show scroll bars” heading, you’ll find three options: “Automatically based on input device,” “When scrolling,” and “Always.” Chose "Always."
 
+<a name="invisible"></a>
 # Invisible HTML Extensions
 An HTML extension can be invisible during its whole life cycle. This means
 * It always runs invisibly in the background
@@ -952,6 +977,7 @@ One important thing to note is that not all host applications support Invisible 
 | InCopy | | Doesn't work at all because InCopy doesn't support 'Custom' window type. |
 | Illustrator| | The invisible extension is shown as a visible panel. Possibly that Illustrator treated the 'Custom' window type as 'Panel'. One possible workaround is to use the 'Modeless' window type instead of 'Custom'. However, under certain situations (someone calls PlugPlugLoadExtension for example), the extension will become visible. |
 
+<a name="command_line_parameters"></a>
 # Customize CEF Command Line Parameters
 Chromium/CEF command line parameters can be passed to CEPHtmlEngine, like `--enable-media-stream`.
 
@@ -1014,6 +1040,7 @@ Here is an example.
 | --disable-application-cache |	Disable the ApplicationCache. |
 | --nodejs-disabled | Disable NodeJS |
 
+<a name="persistent"></a>
 # Html Extension Persistent
 The purpose of persistent is to prevent reloading of the Html extension when it is closed or hidden. Photoshop has provided persistent since the version of 14.2.
 
@@ -1037,14 +1064,17 @@ Persistent(true); //persistent to prevent extension from unloading
 …
 Persistent(false); //unpersistent
 ```
+<a name="fullscreen"></a>
 # FullScreen API in HtmlExtension
 CEP Html extension runtime has not supported fullscreen API yet. The reason is its based library CEF3 does not support fullscreen API, according to https://code.google.com/p/chromiumembedded/issues/detail?id=562
 
+<a name="open_url"></a>
 # Open URL link in default browser
 In Html extension, URL link could be opened in the default browser by calling `window.cep.util.openURLInDefaultBrowser(‘http://example.com')`, like
 ``` 
 <li><button onclick="window.cep.util.openURLInDefaultBrowser('http://www.adobe.com')">Open browser</button></li>
 ```
+<a name="unload"></a>
 # Interaction between extension and PP during extension unload
 When an extension is about to be unloaded, the communication channel between extension and PP has been teared down, so there's no easy way for PP to get the extension-related information such as the extension's status.
 
@@ -1063,6 +1093,7 @@ Example
 ```
 For PP's side, `csxs::event::EVENT_TYPE_CSXS_EXTENSION_UNLOADED` ( ("com.adobe.csxs.events.ExtensionUnloaded") is dispatched. When PP receives the event, it can read the file written by extension to get the extension-related information.
 
+<a name="node"></a>
 # Use Node.js APIs
 ## Node.js Support
 One of the most prominent feature in CEP 5.0 is allowing Node.js APIs to be used in HTML extension. Most of the built-in APIs in Node.js version 0.8.22 are available to HTML extensions, with below exceptions:
