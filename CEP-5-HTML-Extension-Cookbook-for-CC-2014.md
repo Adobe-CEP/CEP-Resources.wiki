@@ -1,4 +1,4 @@
-This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative Cloud applications.
+This cookbook is a guide of tips and samples for creating CEP HTML/JavaScript Extensions for Creative Cloud 2014 applications.
 
 * [CEP Extensions](#cep_extensions)
 * [Extension Types](#extension_types)
