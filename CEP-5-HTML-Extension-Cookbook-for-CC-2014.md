@@ -1031,3 +1031,74 @@ In Html extension, URL link could be opened in the default browser by calling `w
 ``` 
 <li><button onclick="window.cep.util.openURLInDefaultBrowser('http://www.adobe.com')">Open browser</button></li>
 ```
+# Interaction between extension and PP during extension unload
+When an extension is about to be unloaded, the communication channel between extension and PP has been teared down, so there's no easy way for PP to get the extension-related information such as the extension's status.
+
+To fulfill this functionality, the cooperation between extension and PP is needed.
+
+For extension's side, a JavaScript function `registerExtensionUnloadCallback` is provided to register its callback function. The definition can be found in CEPEngine_extensions.js. There're some limitations as below:
+
+* If registerExtensionUnloadCallback is called more than once, the last callback function that's successfully registered will be used.
+* The callback function must be context-independent and it is executed in the mainframe's context.
+* The callback function must not use APIs defined in the JS Libraries, whereas local fs APIs are allowed.
+Example
+```
+    window.cep.util.registerExtensionUnloadCallback(function(){
+        window.cep.fs.writeFile("D:\\1.txt", "Hello");
+    });
+```
+For PP's side, `csxs::event::EVENT_TYPE_CSXS_EXTENSION_UNLOADED` ( ("com.adobe.csxs.events.ExtensionUnloaded") is dispatched. When PP receives the event, it can read the file written by extension to get the extension-related information.
+
+# Use Node.js APIs
+## Node.js Support
+One of the most prominent feature in CEP 5.0 is allowing Node.js APIs to be used in HTML extension. Most of the built-in APIs in Node.js version 0.8.22 are available to HTML extensions, with below exceptions:
+* Cluster APIs are not supported.
+* Console APIs are not supported on Windows.
+
+### CEP injects following symbols into the root HTML DOM:
+* global, GLOBAL, root - same with the window object
+* Buffer - node's Buffer class
+* process - node's process class
+* require - the magic function that bring you node API
+* module - in node the main script is a special module, this is for the compatibility
+
+### Conflicts with Web-Based Require Function
+If your app uses libraries like RequireJS that inserts a require function into DOM, you should consider renaming CEP's require function to something else before migrating.
+```
+    <script type="text/javascript">window.nodeRequire=window.require && window.require=undefined</script>
+    <script type="text/javascript" src="your/require/js/file.js"></script>
+```
+### Conflicts with Web-Based module Function
+If your app uses JQuery that is trying to register itself as nodejs plugin, then you will have to add the script below inside script tag to define window.module as undefined.
+```
+<script type="text/javascript">window.module = undefined</script> 
+```
+### Disable Node.js APIs in iframe
+Because of security considerations, CEP provides an option to disable Node.js APIs in iframe. To do so, add a `nodejs-disabled="true"` attribute to iframe tag. For example:
+```
+<iframe id="xxx" class="xxxxx" nodejs-disabled="true">
+```
+### Forcing the environment implementation.
+If you are using RequireJS, and the text plugin tries to detect what environment it is available for loading text resources, Node, XMLHttpRequest (XHR) or Rhino, but sometimes the Node or Rhino environment may have loaded a library that introduces an XHR implementation. You can force the environment implementation to use by passing an "env" module config to the plugin:
+```
+    requirejs.config({
+        config: {
+            text: {
+                //Valid values are 'node', 'xhr', or 'rhino'
+                env: 'rhino'
+            }
+        }
+    });
+```
+## Node.js Modules
+### JavaScript Modules
+All third-party node JavaScript modules are supported. The root search path of third-party modules is the directory which contains your html file. For example, when you do require in file:///your_extension/index.html, CEP will lookup modules under file:///your_extension/node_modules, this rule is exactly the same with upstream node.
+### Native Modules
+Node.js native modules are not directly support since CEP is using a different V8 version from the official node.
+## Samples
+### Use Environment Variables
+```
+process.env.ENV_VARIABLE // ENV_VARIABLE is the name of the variable you want to access.
+```
+### Use Node.js to download files
+http://www.hacksparrow.com/using-node-js-to-download-files.html
