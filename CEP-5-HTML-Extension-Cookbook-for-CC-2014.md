@@ -21,6 +21,10 @@ This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative
 * [Open URL in default browser](#open_url)
 * [Interaction between extension and PP during extension unload](#unload)
 * [Use Node.js APIs](#node)
+* [Limitation of cep.process.stdout/stderr](#cep_process)
+* [Drag and Drop](#dnd)
+* [External JS libraries](#external)
+* [NPAPI plug-ins](#npapi)
 
 <a name="cep_extensions"></a>
 # CEP Extensions
@@ -1147,3 +1151,107 @@ process.env.ENV_VARIABLE // ENV_VARIABLE is the name of the variable you want to
 ```
 ### Use Node.js to download files
 http://www.hacksparrow.com/using-node-js-to-download-files.html
+
+<a name="cep_process"></a>
+# Limitation of cep.process.stdout/stderr
+There is an known limitation of cep.process.stdout/stderr which is targeting to capture one time of stdout/stderr output. For applications that have not integrated CEP 5, there are two workarounds suggested as follows:
+1. Embed cep.process.stdout/stderr, like below 
+```
+function getSTDOutput()
+    {
+        console.log("getSTDOutput");
+        window.cep.process.stdout(pid, function(output) {
+                                    console.log(output);
+    //your code is here
+                                  });
+        var result = window.cep.process.isRunning(pid);
+        if (result.data == true)
+        {
+            setTimeout(getSTDOutput, 1000);
+        }
+    }
+```
+2. Join all stdout output as one, like below
+```
+var str1 = 'abcdef';
+var str2 = '12345';
+var str3 = 'gghhtt';
+console.log(str1 + str2 + str3);
+```
+An example on how to get curl downloading progress through stderr:
+```
+<script>
+        var downloadPid = -1;
+        function getStdErrOutput()
+        {
+            window.cep.process.stderr(downloadPid, function(progress) {
+                                      var keys = progress.split(new RegExp('[# ]', 'g'));
+                                      for(i=0; i<keys.length; i++){
+                                        if (keys[i] != '') {
+                                         console.log(keys[i]);
+                                        }
+                                      }
+                                    });
+            var result = window.cep.process.isRunning(downloadPid);
+            if (result.data == true)
+            {
+                setTimeout(getStdErrOutput, 100);
+            }
+        }
+        var doDownload = function() {
+            var qURL = 'http://code.jquery.com/jquery-1.11.0.min.js';
+            var dest = '/tmp/test.js';
+            console.log("ext download (curl) " + qURL + " " + dest);
+            var result = window.cep.process.createProcess('/usr/bin/curl', qURL, '-#', '-o', dest);
+            downloadPid = result.data;
+            console.log("download pid is " + downloadPid);
+            getStdErrOutput();
+        };
+         
+        doDownload();
+</script>
+```
+Since CEP5, NodeJS is integrated into CEP runtime and users could invoke the standard APIs of NodeJS in extension directly. For applications that have integrated CEP 5, refer to http://nodejs.org/api/process.html for how to use the global process object in NodeJS.
+
+<a name="dnd"></a>
+# Drag and Drop
+## Use Drag and Drop
+CEP 5.2 support HTML 5 Drag and Drop. There are four types.
+* Drag and drop inside a html extension.
+* Drag and drop between two html extensions
+* Drag and drop between html extension and its host application.
+* Drag and drop between html extension and operating system (e.g. Desktop or Browser).
+
+To learn about HTML 5 Drag and Drop and how to use it by JavaScript, please refer to http://www.w3.org/TR/html5/editing.html#dnd.
+Here are some demos:
+* http://www.w3schools.com/html/html5_draganddrop.asp
+* http://html5demos.com/
+
+## Disable Drag and Drop
+Extension developers can disable the default behavior of DnD by JavaScript.
+### Method 1
+```
+<body ondragover="return false" ondrop="return false">
+```
+### Method 2 (using jQuery)
+```
+$(document.body).on('dragover drop', function(e) {
+  e.preventDefault();
+});
+```
+Please read HTML 5 standard for more details.
+http://www.w3.org/TR/html5/editing.html#event-dragenter
+
+<a name="external"></a>
+# External JavaScript Libraries
+CEPHTMLEngine does not restrict using any extension JavaScript libraries. As long as a library can be used in CEF Client or Chrome browser, it should be usable in CEPHTMLEngine.
+
+Here are some JavaScript which has been used successfully:
+* JQuery - http://jquery.com/ (please refer to Node.js section about resolving symbol conflicts).
+* RequireJS - http://requirejs.org/ (please refer to Node.js section about resolving symbol conflicts).
+* spin.js - http://fgnass.github.com/spin.js/
+* Modernizr - http://modernizr.com/ Modernizr is a JavaScript library that detects HTML5 and CSS3 features in the user’s browser.
+
+<a name="npapi"></a>
+# NPAPI plug-ins
+The support for NPAPI plug-ins had been dropped since CEP 4.2. Don't embed Flash or Java Applet in your extension as they all depend on NPAPI plug-ins.
