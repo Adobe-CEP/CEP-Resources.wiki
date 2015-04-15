@@ -25,6 +25,7 @@ This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative
 * [Drag and Drop](#dnd)
 * [External JS libraries](#external)
 * [NPAPI plug-ins](#npapi)
+* [Increase/Decrease font size in HTML panel](#font_size)
 
 <a name="cep_extensions"></a>
 # CEP Extensions
@@ -1255,3 +1256,69 @@ Here are some JavaScript which has been used successfully:
 <a name="npapi"></a>
 # NPAPI plug-ins
 The support for NPAPI plug-ins had been dropped since CEP 4.2. Don't embed Flash or Java Applet in your extension as they all depend on NPAPI plug-ins.
+
+<a name="font_size"></a>
+# Increase/Decrease font size in Html Panel
+There are couples of JavaScript ways to increase or decrease font size in Html panels either by plain JavaScript or JQuery. The following are the two pieces of a sample snippet to achieve this. One is in plain JavaScript and the other uses JQuery library.
+
+## Plain JavaScript
+Use `document.body.style.fontSize` to change font size in page.
+```
+   <script type="text/javascript" language="javascript">
+        window.onload = function() {
+            var fontchange = document.createElement("div");
+            var fontchangelink = function(fontsize, desc) {
+                var a = document.createElement('a');
+                a.href="#";
+                a.style.margin = "5px";
+                a.onclick = function() {
+                    document.body.style.fontSize = fontsize + 'pt';
+                };
+                a.innerHTML = desc;
+                return a;
+            };
+     
+            fontchange.appendChild(document.createTextNode("Change font size:"));
+            fontchange.appendChild(fontchangelink(9, "1"));
+            fontchange.appendChild(fontchangelink(11, "2"));
+            fontchange.appendChild(fontchangelink(13, "3"));
+     
+            document.body.insertBefore(fontchange, document.body.childNodes[0]);
+        };
+    </script>
+```
+For the full example, please refer to the html file - ResizeFont_plain_js.html
+## JQuery
+Use `$('html').css('font-size', size)` to change font size in page.
+```
+    <script type="text/javascript" language="javascript">
+            $(document).ready(function(){
+                  // Reset Font Size
+                  var originalFontSize = $('html').css('font-size');
+                  $(".resetFont").click(function(){
+                    $('html').css('font-size', originalFontSize);
+                  });
+     
+                  // Increase Font Size
+                  $(".increaseFont").click(function(){
+                     var currentFontSize = $('html').css('font-size');
+                     var currentFontSizeNum = parseFloat(currentFontSize, 10);
+                     var newFontSize = currentFontSizeNum*1.2;
+                     $('html').css('font-size', newFontSize);
+                     return false;
+                  });
+     
+                  // Decrease Font Size
+                  $(".decreaseFont").click(function(){
+                     var currentFontSize = $('html').css('font-size');
+                     var currentFontSizeNum = parseFloat(currentFontSize, 10);
+                     var newFontSize = currentFontSizeNum*0.8;
+                     $('html').css('font-size', newFontSize);
+                     return false;
+                  });
+             });
+    </script>
+```
+For the full example, please refer to the html file - ResizeFont_JQuery.html
+
+The ways above are the common used solution for JavaScript developers to increase or decrease fonts.
