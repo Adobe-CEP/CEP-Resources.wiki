@@ -26,6 +26,13 @@ This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative
 * [External JS libraries](#external)
 * [NPAPI plug-ins](#npapi)
 * [Increase/Decrease font size in HTML panel](#font_size)
+* [Obfuscate HTML extension](#obfuscate)
+* [Check internet connection](#check_internet_connection)
+* [Set mouse cursor](#set_mouse_cursor)
+* [De-obfuscate JS](#deobfuscate)
+* [iFrame](#iframe)
+* [Tooltips](#tooltips)
+* [OnChange event](#onchange)
 
 <a name="cep_extensions"></a>
 # CEP Extensions
@@ -1322,3 +1329,56 @@ Use `$('html').css('font-size', size)` to change font size in page.
 For the full example, please refer to the html file - ResizeFont_JQuery.html
 
 The ways above are the common used solution for JavaScript developers to increase or decrease fonts.
+
+<a name="obfuscate"></a>
+# Obfuscate Html Extension
+You could choose to obfuscate it in term of hiding internal Html extensions. But please keep in mind that there is no final/reliable way to obfuscate HTML/JavaScript staff, because it is not so hard to revert it back to plain text. Even if the extension is signed, users still could add entry "PlayerDebugMode=1" in registry/plist to load the modified extension. Even in flash world, there still might be ways to decompile swf to get your IMS client-secret. 
+
+So there is no reliable way to prevent user finding your client-secret if IMS APIs are invoked in HTML extension. Alternatively, you could choose to call IMS API in native side, and communicate HTML extensions by CSXS event/Extend Script.
+
+<a name="check_internet_connection"></a>
+# Check Internet Connection
+```
+if (navigator.onLine === true)
+{
+  //system is online
+}
+else
+{
+  //system is offline
+}
+```
+<a name="set_mouse_cursor"></a>
+# Set Mouse Cursor
+Please refer to http://jsfiddle.net/BfLAh/1390/
+```
+$(document).mousemove(function(e){
+    $("#image").css({left:e.pageX, top:e.pageY});
+});
+```
+<a name="deobfuscate"></a>
+# De-obfuscate JavaScript 
+Please refer to http://jsbeautifier.org/
+
+<a name="iframe"></a>
+# iframe
+Due to the X-Frame-Options header a number of HTTPS websites are unavailable to host in an iframe. An alternative to displaying HTTPS content is to use the window.location.href e.g.
+iFrame alternative for HTTPS content
+```
+// html
+<body onLoad="onLoaded()">
+<!--iframe src="https://www.trello.com"></iframe--> <!-- this line can be deleted as HTTPS blocks content being displayed in an iframe -->
+</body>
+ 
+// javascript
+function onLoaded() {
+  window.location.href = "https://www.trello.com";
+}
+```
+<a name="tooltips"></a>
+# Tooltip
+CEP 5.2 supports HTML title attribute to show the tooltip on Windows. However, it's not supported on Mac due to off-screen rendering. The alternative is use JavaScript instead, please refer to http://www.a2zwebhelp.com/bootstrap-tooltips for good examples.
+
+<a name="onchange"></a>
+#"onchange" event is not triggered when inputting non-English language on Mac.
+If user inputs non-English characters on Mac, the "onchange" event of the html element is not triggered, due to a design limitation.
