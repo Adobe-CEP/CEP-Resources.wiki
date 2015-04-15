@@ -5,6 +5,7 @@ This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative
 * [Chromium Embedded Framework](#cef)
 * [Browser features supported by CEP](#browser)
 * [Development and debugging](#development_debugging)
+* [Where are the log files?](#log_files)
 
 <a name="cep_extensions"></a>
 # CEP Extensions
@@ -142,6 +143,7 @@ The value of Port should be between 1024 and 65535 (not include 65535), otherwis
     </ExtensionList>
 
 If you load an extension whose debug port is 8088,  open the port from the Chrome browser by using URL http://localhost:8088/.
+
 ### Known Issues
 * If you attempt to launch an extension using the requestOpenExtension API and the extension invoking the API has the same debug port as the target extension, the target extension will not load.
 * Due to a bug (which should be fixed in Webkit inspector), in the dev tools, you cannot inspect the variables or open watches. please do the following steps to workaround this issue when it happens:
@@ -158,6 +160,7 @@ TreeElement.prototype.isEventWithinDisclosureTriangle = function(event) {
 }
 ```
 
+<a name="log_files"></a>
 # Where are the log files
 ## PlugPlug Logs
 Log files with useful debug information are created for each of the applications supporting CEP extensions. These files are generated with the naming convention as csxs<versionNumber>-<HostID>.log. For Illustrator, the log file is csxs5-ILST.log. The platform-specific locations for the log files are as follows:
