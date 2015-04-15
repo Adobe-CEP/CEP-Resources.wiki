@@ -1,10 +1,18 @@
 This cookbook is a guide to creating CEP HTML/JavaScript Extensions for Creative Cloud applications.
 
+* [CEP Extensions](#cep_extensions)
+* [Extension Types](#extension_types)
+* [Chromium Embedded Framework](#cef)
+* [Browser features supported by CEP](#browser)
+* [Development and debugging](#development_debugging)
+
+<a name="cep_extensions"></a>
 # CEP Extensions
 CEP (formerly CSXS) Extensions extend the functionality of the host application that they run in. Extensions are loaded into applications through the PlugPlug Library architecture.
 Starting from CEP 4.0, HTML/JavaScript technology can be used to develop extensions.
 
-#Extension Types
+<a name="extension_types"></a>
+# Extension Types
 Currently there are four types of CEP extensions that can be created - Panel, Modal Dialog, Modeless Dialog and invisible extension.
 * The Panel type of extension behaves like any other application panel. It can be docked, participates in workspaces, has fly-out menus, and is re-opened at start-up if open at shutdown. The corresponding type identifier in the extension manifest is **Panel**.
 * The Modal Dialog type opens a new window and forces the user to interact with the window before returning control to the host application. The corresponding type identifier in the extension manifest is **ModalDialog**. 
@@ -13,10 +21,12 @@ Currently there are four types of CEP extensions that can be created - Panel, Mo
 
 Extensions can be installed by clients using Extension Manager or [Adobe Exchange](http://www.adobeexchange.com/).
 
+<a name="cef"></a>
 # Chromium Embedded Framework (CEF)
 CEP is based on the Chromium Embedded Framework version 3 (CEF3). You can find more information about CEF on http://code.google.com/p/chromiumembedded/.
 We currently use CEF version: CEF 3, branch 1453, revision 1339
 
+<a name="browser"></a>
 # Browser Features supported by CEP
 ## HTML5
 CEP currently supports the following HTML5 features:
@@ -46,6 +56,7 @@ Mac: /Users/USERNAME/Library/Logs/CSXS/cep_cache/
 
 Each persistent cookie is a file. File name is HostID_HostVersion_ExtensionName, such as PHXS_14.0.0_com.adobe.extension1.
 
+<a name="development_debugging"></a>
 # Development and Debugging
 ## Development Machine Setup
 CEP HTML Extensions can be developed on both Windows and Mac platforms. The development machine needs to have the following applications in order to successfully develop CSXS extensions:
