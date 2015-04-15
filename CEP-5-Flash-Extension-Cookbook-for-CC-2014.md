@@ -5,6 +5,16 @@ This cookbook is a step by step guide and tips for creating CEP 4.0 Flash Extens
 * [Porting to CEP 4.0](#porting)
 * [Development](#development)
 * [Locale information](#locale)
+* [Preferences](#preferences)
+* [Extensions creating secondary windows](#secondary_windows)
+* [Extensions visible at start-up](#visible_startup)
+* [CEP events](#events)
+* [Extension Manifest](#manifest)
+* [Using Capability Based Features in an Extension](#capabilities)
+* [Keep extension theme color in sync with host application](#theme)
+* [High DPI support](#retina)
+* [Logging and Debugging](#logging_debugging)
+* [Building, packaging and updating](#package)
 
 <a name="cep_extensions"></a>
 # CEP Extensions
@@ -201,3 +211,338 @@ Extension/
                           |- messages.properties
 ```
 When `CSXSInterface.instance.initResourceBundle()` or `CSInterface.instance.initResourceBundle()` is called, CEP uses the app UI locale (not app locale) reported by PP to load localized resources. If there is no localized resources for an app UI locale, for example fr_MA, then CEP will fall back to use message.properties located under the “locale” folder. With MENA feature, PPs map en_AE/en_IL to en_US and fr_MA to fr_FR for app UI locale. In this case, for en_AE and en_IL build of PP, en_US resources will be used if provided and for fr_MA build of PP, fr_FR resources will be used if provided. What extension developers need to do in this case is to provide en_US version of resources for en_AE/en_IL and fr_FR version of resources for fr_MA.
+<a name="preferences"></a>
+# Preferences
+## Network Preferences
+The NetworkPreferences class of the CSXS Library belongs to the `com.adobe.csxs.types package` and is responsible for handling all preferences for an extension to be online. It has five properties: adminOnlinePreference, isAppActivated, isAppOnline, userOnlinePreference, and, overallOnlinePreference.
+## flash.data.EncryptedLocalStore
+AIR provides an EncryptedLocalStore API (http://www.adobe.com/devnet/air/ajax/articles/encrypted_local_store.html) that can be used to store and retrieve preferences. However please note that this is non-functional in a 64 bit environment.
+## Encrypted SQLite Database
+AIR also supports the use of encrypted SQLite Databases. Therefore, to overcome the 64 bit issue that EncryptedLocaleStore (ELS), clients can manage preferences through a SQLite database. See the AIR Encrypted SQLite Database cookbook (http://cookbooks.adobe.com/post_AIR_Encrypted_SQLite_Database-16250.html) for further guidance.
+
+Please note one security concern; this method requires you to provide an encrypted key when connecting to the DB, this will more than likely be hardcoded in the extension's source code.
+### adminOnlinePreference
+This is a plist/registry setting which can be used by the administrator to disable online access. An admin can create a com.adobe.CSXSPreferences.plist file in the system space (note CSXSPreferences without the "2"). This can be set to prevent CS4, CS5, CS5.5, CS6, CC, and all preceding versions from going online. This will be the "Admin" online preference.
+### isAppOnline
+This flag setting reflects whether the application is online or not.
+### overallOnlinePreference
+overallOnlinePreference = adminOnlinePreference && isAppOnline && CSXSInterface.canGoOnline()
+adminOnlinePreference is retrieved from plist/registry by CEP. isAppOnline is passed in by the host application during the call to setup CEP or later as a PlugPlugNotifyStateChange() call. CSXSInterface.canGoOnline() value is obtained from the PP to ensure that the user is allowed to go online.
+<a name="secondary_windows"></a>
+# Extensions Creating Secondary Windows
+If an extension opens secondary windows with AIR APIs during its lifetime, it is responsible for closing these windows in the close event handler of the main extension window.
+<a name="visible_startup"></a>
+# Extensions Visible at Start-Up
+If you want the extension to become visible rather than being shown right away on startup, invoke the final "set visible = true" call in a "callLater" method in ActionScript.
+<a name="events"></a>
+# CEP Events
+## Handling Window State Change Events - Extensions
+When a window in which an extension is loaded changes state, an event is fired. This event contains data related to the new skin information. Some of the window events are:
+* WINDOW_OPEN
+* WINDOW_CLOSE
+* WINDOW_RESIZE
+* WINDOW_SHOW
+* WINDOW_HIDE
+
+The CSXSInterface is responsible for dispatching the StateChangeEvent to the extension when the state has been modified externally. A Flex extension should call CSXSInterface.requestStateChange() if it wants to change the state of its window. An AIR Extension can directly use the respective AIR APIs and events.
+<a name="manifest"></a>
+# Extension Manifest
+manifest.xml: The manifest.xml file is required for every extension and provides the necessary information to the Service Manager to configure a CEP extension. ExtensionManifest is the root element of the manifest.xml file. Extensions, ExtensionList, and DispatchList are the three child elements of the ExtensionManifest root element.
+<a name="capabilities"></a>
+# Using Capability Based Features in an Extension
+## Capability based Feature Support
+From version 3.0 (CS6), CEP started to support capability based features. This section provides instructions for extension developers on using the capability based feature.
+### Capability Based Approach
+CEP 3.0 introduced a capability based feature concept into CSXS library. An application can choose to support or not support a capability based feature. Extension developers can test the application's capability for supporting a feature before using it, or catch `com.adobe.csxs.error.NotSupportedError` to know if a feature is supported.
+In CSXS library, there is a class `com.adobe.csxs.types.HostCapabilities`.
+* Each capability name is string.
+* Function has() is used to check if host application supports a capability or not.
+```
+/**
+ * Stores capability information of the environment in which the extension is loaded.
+ */
+public class HostCapabilities
+{
+    //---------- capability names ----------
+
+    /**
+     * True if current host application supports extended panel menu, including
+     * <ul>
+     * <li>sub menu</li>
+     * <li>enable/disable, check/uncheck panel menu items</li>
+     * <li>Update (enable/disable, check/uncheck) panel menu items</li>
+     * </ul>
+     * @see CSInterface.panelMenu
+     * @see CSInterface.updatePanelMenuItem
+     */
+    public static var EXTENDED_PANEL_MENU : String = "EXTENDED_PANEL_MENU";
+
+    // ...
+
+    /**
+     * Check whether a capability is supported by current host application.
+     * @param capabilityName Capability Name
+     * @return true - support; false - not support
+     */
+    public function has(capabilityName:String):Boolean
+    {
+        // ...
+    }
+
+    // ...
+}
+```
+Extensions can use `HostCapabilities.has()` to check if host application supports a capability before using related APIs.
+```
+if (CSInterface.instance.hostCapabilities.has(HostCapabilities.EXTENDED_PANEL_MENU))
+{
+    // Host application supports capability EXTENDED_PANEL_MENU, I can use related APIs.
+}
+else
+{
+    // Host application does NOT support capability EXTENDED_PANEL_MENU.
+}
+```
+Extension can also call related APIs and catch `com.adobe.csxs.error.NotSupportedError`.
+```
+try
+{
+    // Call a API related to capability EXTENDED_PANEL_MENU.
+    // It works well if host application supports capability EXTENDED_PANEL_MENU,
+    // or throws NotSupportedError otherwise.
+}
+catch(e:NotSupportedError)
+{
+    // e.toString() gives
+    // NotSupportedError: Capability EXTENDED_PANEL_MENU is not supported by host applicatoin.
+}
+```
+Continuing with the example of the "extended panel menu" capability.
+### Capability EXTENDED_PANEL_MENU
+Functionalities of this capability
+* sub menu
+* enable/disable, check/uncheck panel menu items
+* update (enable/disable, check/uncheck) panel menu items
+APIs related to this capability
+* com.adobe.csxs.core.CSInterface.panelMenu(value:XML):void
+* com.adobe.csxs.core.CSInterface.updatePanelMenuItem(menuItemLabel:String, enabled:Boolean, checked:Boolean):void
+* com.adobe.csxs.core.CSXSInterface.setPanelMenu(xmlMenu:XML):SyncRequestResult (Deprecated since 3.0. Please use CSInterface.panelMenu)
+
+#### com.adobe.csxs.core.CSInterface.panelMenu(value:XML):void
+Without this capability, `CSInterface.panelMenu`, as well as `CSXSInterface.setPanelMenu`, only supports one level of menu items in panel flyout menu.
+```
+<Menu>
+    <MenuItem Id="menuItemId1" Label="myItem1"/>
+    <MenuItem Label="myItem2"/>
+    <MenuItem Label="---"/>
+    <MenuItem Label="myItem3"/>
+</Menu>
+```
+With this capability, `CSInterface.panelMenu`, as well as `CSXSInterface.setPanelMenu`, supports sub menu items, and two new properties - Enabled, Checked.
+```
+<Menu>
+    <MenuItem Id="menuItemId1" Label="myItem1" Enabled="true" Checked="false"/>
+        <MenuItem Label="myItem2">
+            <MenuItem Label="myItem2_1">
+                <MenuItem Label="myItem2_1_1"/>
+                <MenuItem Label="myItem2_1_2"/>
+                <MenuItem Label="---"/>
+                <MenuItem Label="myItem2_1_3"/>
+            </MenuItem>
+        </MenuItem>
+    <MenuItem Label="---"/>
+    <MenuItem Label="myItem3"/>
+</Menu>
+```
+#### com.adobe.csxs.core.CSInterface.updatePanelMenuItem(menuItemLabel:String, enabled:Boolean, checked:Boolean):void
+This API works only when host application supports EXTENDED_PANEL_MENU capability.
+```
+if (CSInterface.instance.hostCapabilities.has(HostCapabilities.EXTENDED_PANEL_MENU))
+{
+    CSInterface.instance.updatePanelMenuItem("menuItemId1", true, true);
+}
+```
+or
+```
+try
+{
+    CSInterface.instance.updatePanelMenuItem("menuItemId1", true, true);
+}
+catch(e:NotSupportedError)
+{
+    // Capability EXTENDED_PANEL_MENU is not supported by host applicatoin.
+}
+```
+### Capability EXTENDED_PANEL_ICONS
+With this capability, extension developers can use different panel icons for different host application theme colors. For example, use dark icons for dark theme color, and light icons for light theme color.
+#### What to do if extension wants to use extended panel icons
+New icons are supported from extension mafifest version 3.0. Make sure in your manifest.xml, set extension mafifest version to 3.0.
+Set path for all icons you want to use. All these icons are optional.
+```
+    <?xml version="1.0" encoding="UTF-8"?>
+    <ExtensionManifest Version="3.0" ...other properties... ">
+
+        <Icons>
+        <Icon Type="Normal">./TeEx_CS_API_23x23_N.png</Icon>
+        <Icon Type="RollOver">./TeEx_CS_API_23x23_R.png</Icon>
+        <Icon Type="DarkNormal">./TeEx_CS_API_23x23_DN.png</Icon>
+        <Icon Type="DarkRollOver">./TeEx_CS_API_23x23_DR.png</Icon>
+        </Icons>
+
+    </ExtensionManifest>
+```
+#### Host application will use these icons in this way
+Normal and RollOver icon will be used for light theme. DarkNormal and DarkRollOver icon will be added for dark theme. Disabled icon is never used.
+Here are the rules to use these icons.
+* If both Normal and DarkNormal are provided, Normal should be used for light theme, and DarkNormal should be used for dark theme.
+* If only one of Normal or DarkNormal is provided, it should be used for all themes.
+* If no icon is provided, host application should use a default icon.
+* Host application can use RollOver and DarkRollOver for rollover state, or use its own way of rollover.
+
+Here is a demonstration.
+```
+| light theme -------> dark theme |
+|     Normal     |   DarkNormal   |
+|            Normal               |
+|          DarkNormal             |
+| host application's default icon |
+```
+<a name="theme"></a>
+# Keep extension theme color in sync with host application
+Beginning from CS6, point products like Photoshop, Illustrator and Premiere Pro support changing theme colors. To make extensions look well integrated with these host applications, CEP provides functionality to keep extension color theme in sync with host application theme color automatically. In addition to this, extension can also fine tune colors for specific Flex UI components.
+## API changes introduced by this functionality
+### com.adobe.csxs.types.AppSkinInfo
+Four new pairs of property getters and setters were added in CS6
+```
+public function get focusRingColor():UIColor
+public function set focusRingColor(value:UIColor):void
+
+public function get fontColor():UIColor
+public function set fontColor(value:UIColor):void
+
+public function get symbolColor():UIColor
+public function set symbolColor(value:UIColor):void
+
+public function get contentBackgroundColor():UIColor
+public function set contentBackgroundColor(value:UIColor):void
+```
+These properties are not reported by host application. Instead, they are inferred from the `panelBackgroundColor`.
+
+### com.adobe.csxs.core.CSInterface.autoThemeColorChange
+This boolean property is for enabling/disabling the automatic theme color change functionality. It is false by default. To enable the functionality, use the code below:
+```
+CSInterface.instance.autoThemeColorChange = true;
+```
+If this property is set to true, it will immediately change the global theme colors of your extension to match the theme color of host application. Most of the global theme colors of your extension you set previousely will get overriden. This happens as well every time the theme colors of host application change.
+
+It is recommended to add this code to the creationComplete handler of your extension so your extension can have the same color theme as the host application immediately after it has been loaded.
+
+### com.adobe.csxs.core.CSInterface.preThemeColorChange
+This callback function will be called after host application theme color changes and before extension UI style changes accordingly. An AppSkinInfo object is passed to this callback function. Extension can override global color properties by altering the properties in this passed in AppSkinInfo object.
+```
+CSInterface.instance.preThemeColorChange = preThemeColorChange;
+public function preThemeColorChange(appSkinInfo:AppSkinInfo):void
+{	
+	var focusRingColorRGB:RGBColor = new RGBColor(0xff, 0xff, 0xff);
+	var focusRingColor:UIColor = new UIColor(ColorType.RGB, AntiAliasLevel.NONE, focusRingColorRGB);
+	// Change the focus ring color of all the Spark components
+	appSkinInfo.focusRingColor = focusRingColor;
+}
+```
+### com.adobe.csxs.core.CSInterface.postThemeColorChange
+This callback function will be called after host application theme color and extension UI style change. It gives extensions ability to override color properties for specific flex components, for example, a specific button or all the buttons.
+```
+CSInterface.instance.postThemeColorChange = postThemeColorChange;		 
+public function postThemeColorChange():void
+{
+	var styleManager:IStyleManager2 = FlexGlobals.topLevelApplication.styleManager;
+	var buttonCSS:CSSStyleDeclaration = styleManager.getStyleDeclaration("spark.components.Button");
+	// Change the focus ring color of all the buttons
+	buttonCSS.setStyle("focusColor", 0xFFFFFF);	
+}
+```
+### Impact on existing extensions
+There is no impact on existing extensions.
+### Known limitations
+Only Spark Flex components are supported.
+<a name="retina"></a>
+# High DPI Support on Mac Retina Display
+CEP supports High DPI on Mac Retina Display.
+
+In order to know whether the extension panel/dialog is shown on a High DPI display, use `CSInterface.getHiDPIMode()`. Here is sample code.
+```
+if (this.parentApplication is CSExtension)
+{  
+    var csExtension:CSExtension = this.parentApplication as CSExtension;
+    var scaleFactor:int = CSInterface.instance.getHiDPIMode(csExtension.nativeWindow);
+}
+```
+<a name="logging_debugging"></a>
+# Logging and Debugging
+## Debugging Unsigned Extensions
+If you are the midst of development and are not using CS Extension Builder for debug workflows and want to bypass the need to sign your extensions, you can add a preference to csxs.4.plist to enable your extensions to be displayed in the host applications.
+
+Edit the CSXS preference properties file, located at:
+Mac: /Users/<username>/Library/Preferences/com.adobe.CSXS.4.plist
+Win: regedit>HKEY_CURRENT_USER>Software>Adobe>CSXS.4
+
+to include a new entry PlayerDebugMode with the value of 1 which enables debug extensions to be displayed in the host applications.
+## Where are the Log Files?
+### PlugPlug Logs
+Log files with useful debug information are created for each of the applications supporting CSXS extensions. These files are generated with the naming convention as csxs*versionNumber*-<HostID>.log. For Illustrator, the log file is csxs3-ILST.log. The platform-specific locations for the log files are as follows:
+
+Win XP: C:\Documents and Settings\<user>\Local Settings\Temp
+Win Vista: C:\Users\<username>[AppData]\Local\Temp
+Mac OS X: /Users/<username>/Library/Logs/CSXS
+
+Logging levels can be modified as per the following levels:
+
+    0 - Off (No logs are generated)
+    1 - Error (the default logging value)
+    2 - Warn
+    3 - Info
+    4 - Debug
+    5 - Trace
+    6 - All
+
+The LogLevel key can be updated at the following location (The application should be restarted for the log level changes to take effect):
+
+Win: HKEY_CURRENT_USER/Software/Adobe/CSXS4Preferences (from the Registry Editor)
+Mac OS X: /Users/<username>/Library/Preferences/com.adobe.CSXS4Preferences.plist
+
+### ServiceManager Logs
+
+To enable logging in ServiceManager and Vulcan edit the StartupOptions.xml file:
+Mac OS X: /Library/Application Support/Adobe/CS7ServiceManager/configuration
+Win: C:\Program Files\Common Files\Adobe\CS7ServiceManager\configuration
+
+In the StartupOptions.xml file add to the element systemProperties
+```
+<vcentry key="loglevel">
+  <vcint>6</vcint>
+</vcentry>
+```
+Log files are placed under the following directory:
+
+    Mac: /Users/<username>/Library/Application Support/Adobe/CS7ServiceManager/logs/
+    Win: C:\Users\<username>\AppData\Roaming\Adobe\CS7ServiceManager\logs\
+<a name="package"></a>
+# Building, Packaging and Updating
+## Packaging
+CEP Extensions should be packaged into a .ZXP format file and be code-signed.
+### Code Signing CEP Extensions
+Code Signing is a security requirement to prevent fraud extensions being installed. Code Signing is required in CEP 3.0 and CEP 4.0. Extension developers are required to sign the application packages (.zip/.zxp).
+## Deploying
+Extension Manager: The Extension Manager can be used to pack, install and manage CEP Extensions in the Creative Suite applications and can also be used to submit the extensions on the Adobe Exchange website. The Extension Manager is available as part of the Creative Suite installation, but can be installed as a stand-alone program also. You must use version 2.1 or later for installing CEP  extensions.
+
+Installers: An extension's installation file is an XML file with a .mxi extension which has macromedia-extension as the root element. name, version, type, and, requires-restart are the attributes of the root element. After creating the .mxi file, open the Extension Manager, click on the Install option, browse to the location of the saved .mxi file, click Open to start the installation process, and, finally accept the disclaimer to complete the installation process.
+
+## Extension Install Location
+In an effort for CC extensions to not interfere with previous versions, the CC extensions would have a separate install location as follows:
+Mac:
+    System location: /Library/Application Support/Adobe/CEPServiceManager4/
+    User local: /Users/<username>/Library/Application Support/Adobe/CEPServiceManager/
+
+Win:
+    System location: C:\Program Files\Common Files\Adobe\CEPServiceManager4
+    User local: C:\Users\<username>\AppData\Roaming\Adobe\CEPServiceManager4\extensions
