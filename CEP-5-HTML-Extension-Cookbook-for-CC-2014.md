@@ -230,7 +230,7 @@ Mac: ~/Library/Application Support/Adobe/CEP/extensions
 The manifest.xml file is required for every extension and provides the necessary information to configure a CEP extension. ExtensionManifest is the root element of the manifest.xml file. Extensions, ExtensionList, and DispatchList are the three child elements of the ExtensionManifest root element.
 ## Extension Manifest XSD
 To check if the extension's manifest is in sync with the latest schema, perform the following steps:
-* Download the latest schema (ExtensionManifest_v_5_0.xsd).
+* Download the latest schema ([ExtensionManifest_v_5_0.xsd](https://github.com/Adobe-CEP/CEP-Resources/blob/master/ExtensionManifest_v_5_0.xsd)).
 * Navigate to http://tools.decisionsoft.com/schemaValidate/
 * Upload the schema and your latest ExtensionManifest.
 * Hit validate
