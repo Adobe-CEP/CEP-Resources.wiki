@@ -109,7 +109,7 @@ ccextensionswin64.exe -sign "d:\Adobe Layer Namer\Adobe Layer Namer\"(input exte
 ## Debugging Unsigned Extensions
 If you are in the midst of development and are not using HTML Extension Builder for debug workflows and want to bypass the need to sign your extensions, you can bypass the check for extension signature by editing the CSXS preference properties file, located at:  
 **Win:** regedit > HKEY_CURRENT_USER/Software/Adobe/CSXS.5, then add a new entry PlayerDebugMode of type "string" with the value of "1".  
-**Mac:** In the terminal, type: defaults write com.adobe.CSXS.5 PlayerDebugMode 1 (The plist is also located at /Users/<username>/Library/Preferences/com.adobe.CSXS.5.plist)
+**Mac:** In the terminal, type: defaults write com.adobe.CSXS.5 PlayerDebugMode 1 (The plist is also located at /Users/USERNAME/Library/Preferences/com.adobe.CSXS.5.plist)
 
 These entries will enable debug extensions to be displayed in the host applications.
 
