@@ -589,7 +589,13 @@ The `"menu"` parameter for `"setPanelFlyoutMenu"` is a XML string. Below is an e
   <MenuItem Label="TestExample3" Enabled="false" Checked="false"/>
 </Menu>
 ```
-If you want to be notified of menu item clicks, register `"com.adobe.csxs.events.flyoutMenuClicked"` Event by calling AddEventListener. When an menu item is clicked, the event callback function will be called. The `"data"` attribute of the event is an object which contains "menuId" and "menuName" attributes.
+If you want to be notified of menu item clicks, register `"com.adobe.csxs.events.flyoutMenuClicked"` event by calling AddEventListener. When an menu item is clicked, the event callback function will be called. The `"data"` attribute of the event is an object which contains "menuId" and "menuName" attributes.
+
+To get notified when fly-out menu is opened and closed, register event listener for below event types respectively:
+```
+"com.adobe.csxs.events.flyoutMenuOpened"
+"com.adobe.csxs.events.flyoutMenuClosed"
+```
 
 ### Customize Context Menu
 #### Set and Update Context Menu
@@ -619,7 +625,71 @@ Here is an example.
    <MenuItem Id="menuItemId3" Label="TestExample3" Enabled="false" Checked="false"/>
 </Menu>
 ```
+
 The `"callback"` parameter is the callback function which is called when user clicks a menu item. The only parameter is the ID of clicked menu item.
+
+If you prefer to using a JSON string to set context menu, you can achieve it by calling `setContextMenuByJSON`. 
+The `menu` parameter for `setContextMenuByJSON` is a JSON string.
+* id - Menu item ID. It should be plain text.
+* icon - Menu item icon path. It is a path relative to the extension root path. For optimal display results please supply a 16 x 16px PNG icon as larger dimensions will increase the size of the menu item. 
+* label - Menu item label. It supports localized languages.
+* enabled - Whether the item is enabled or disabled. Default value is true.
+* checkable - Whether the item can be checked/unchecked. Default value is false.
+* checked - Whether the item is checked or unchecked. Default value is false.
+
+The items with icons and checkable items cannot coexist on the same menu level. The former take precedences over the latter.
+Here is an JSON example:
+```
+{
+       "menu": [
+           {
+               "id": "menuItemId1",
+               "label": "testExample1",
+               "enabled": true,
+               "checkable": true,
+               "checked": false,
+               "icon": "./img/small_16X16.png"
+           },
+           {
+               "id": "menuItemId2",
+               "label": "testExample2",
+               "menu": [
+                   {
+                       "id": "menuItemId2-1",
+                       "label": "testExample2-1",
+                       "menu": [
+                           {
+                               "id": "menuItemId2-1-1",
+                               "label": "testExample2-1-1",
+                               "enabled": false,
+                               "checkable": true,
+                               "checked": true
+                           }
+                       ]
+                   },
+                   {
+                       "id": "menuItemId2-2",
+                       "label": "testExample2-2",
+                       "enabled": true,
+                       "checkable": true,
+                       "checked": true
+                   }
+               ]
+           },
+           {
+               "label": "---"
+           },
+           {
+               "id": "menuItemId3",
+               "label": "testExample3",
+               "enabled": false,
+               "checkable": true,
+               "checked": false
+           }
+       ]
+   }
+
+```
 
 If developers do not set context menu, CEP shows default items (Back, Forward, View Source, etc.). This is compatible with previous releases. If developers set context menu, CEP removes all default items and shows customized items only.
 
