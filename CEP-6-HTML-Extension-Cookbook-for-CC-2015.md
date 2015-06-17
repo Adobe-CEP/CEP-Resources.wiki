@@ -252,6 +252,8 @@ Mac: /Library/Application Support/Adobe/CEP/extensions
 Win: C:\<username>\AppData\Roaming\Adobe\CEP\extensions
 Mac: ~/Library/Application Support/Adobe/CEP/extensions
 ```
+Please note that the character '#' is not allowed in extension folder path on both Windows and Mac OSX, since CEF treats '#' as a delimiter.
+
 <a name="extension_manifest"></a>
 # Extension Manifest
 The manifest.xml file is required for every extension and provides the necessary information to configure a CEP extension. ExtensionManifest is the root element of the manifest.xml file. Extensions, ExtensionList, and DispatchList are the three child elements of the ExtensionManifest root element.
