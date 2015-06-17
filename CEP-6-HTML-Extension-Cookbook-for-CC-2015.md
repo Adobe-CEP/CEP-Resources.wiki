@@ -875,6 +875,28 @@ CEP provides a JS interface named `initResourceBundle` to initialize the locale 
 var csInterface = new CSInterface();
 csInterface .initResourceBundle();
 ```
+
+## Sharing localization resources across multiple locales
+CEP 6 provides a mechanism to allow multiple locales to share the same localization resources (messages.properties).
+For example, you want es_MX to use the messages.properties for es_ES. To do so, supply a file named `fallback.properties` in the es_MX folder as illustrated below.
+```
+YourExtension/
+     |-csxs/
+     |-locale/
+         |-- message.properties
+         |-- es_ES/
+         |        |- messages.properties
+         |-- es_MX/
+                  |- fallback.properties
+```
+In the `fallback.properties` file, you specify which locale's localized resources you want es_MX to use, in below format
+```
+fallback=es_ES
+```
+Side Notes:
+* The `fallback.properties` file takes precedence when both `messages.properties` and `fallback.properties` exist at the same time.
+* If `fallback.properties` is malformed, or it specifies a non-existent fallback locale, the `messages.properties` file in the same directory will be used.
+
 ## Localized menu
 In manifest, it supports to use locale string as menu. For example, in the following manifest, it is using `%UI_my_menu_name`. `UI_my_menu_name` is defined as `"UI_my_menu_name=xxx"` in messages.properties.
 ```
@@ -1053,7 +1075,7 @@ An HTML extension can be invisible during its whole life cycle. This means
 * It always runs invisibly in the background
 * It is never visible
 
-To make an HTML extension invisible
+To make an HTML extension invisible:
 1. Set extension manifest version to "6.0" or higher.
 2. Specify its window type as 'Custom' in the manifest file.
 3. Set <AutoVisible> to false in the manifest file.
@@ -1117,15 +1139,22 @@ One important thing to note is that not all host applications support Invisible 
 | Premiere Pro | :white_check_mark: | |
 | Prelude | :white_check_mark: | |
 | Flash Pro | :white_check_mark: | |
-| InDesign | | Doesn't work at all because InDesign doesn't support 'Custom' window type. |
-| InCopy | | Doesn't work at all because InCopy doesn't support 'Custom' window type. |
-| Illustrator| | The invisible extension is shown as a visible panel. Possibly that Illustrator treated the 'Custom' window type as 'Panel'. One possible workaround is to use the 'Modeless' window type instead of 'Custom'. However, under certain situations (someone calls PlugPlugLoadExtension for example), the extension will become visible. |
+| InDesign | :x: | Doesn't work at all because InDesign doesn't support 'Custom' window type. |
+| InCopy | :x: | Doesn't work at all because InCopy doesn't support 'Custom' window type. |
+| Illustrator| :x: | The invisible extension is shown as a visible panel. Possibly that Illustrator treated the 'Custom' window type as 'Panel'. One possible workaround is to use the 'Modeless' window type instead of 'Custom'. However, under certain situations (someone calls PlugPlugLoadExtension for example), the extension will become visible. |
 
 <a name="command_line_parameters"></a>
 # Customize CEF Command Line Parameters
 Chromium/CEF command line parameters can be passed to CEPHtmlEngine, like `--enable-media-stream`.
 
-Available Chromium command line parameters can be found on http://peter.sh/experiments/chromium-command-line-switches/. Not all parameters are supported in CEPHtmlEngine due to limitation of its based library CEF3. But most should apply.
+Available Chromium command line parameters can be found on http://peter.sh/experiments/chromium-command-line-switches/. Not all parameters are supported in CEPHtmlEngine:
+
+| Parameters | Why is it filtered out? |
+| --- | ----- |
+| --remote-debugging-port | This could overwrite the one in .debug file. Filter out to avoid conflict. |
+| --ignore-certificate-errors | This ignores SSL certificate errors. It is a security concern to ignore invalid server certificate, which allows extensions to load files from malicious sites. |
+
+All other parameters are passed to underlying CEF. It is up to CEF to decide whether a parameter is supported and what is the behavior. 
 
 To use CEF command line parameters
 1. Set manifest version to 6.0.
@@ -1222,20 +1251,7 @@ In Html extension, URL link could be opened in the default browser by calling `w
 # Interaction between extension and PP during extension unload
 When an extension is about to be unloaded, the communication channel between extension and PP has been teared down, so there's no easy way for PP to get the extension-related information such as the extension's status.
 
-To fulfill this functionality, the cooperation between extension and PP is needed.
-
-For extension's side, a JavaScript function `registerExtensionUnloadCallback` is provided to register its callback function. The definition can be found in CEPEngine_extensions.js. There're some limitations as below:
-
-* If registerExtensionUnloadCallback is called more than once, the last callback function that's successfully registered will be used.
-* The callback function must be context-independent and it is executed in the mainframe's context.
-* The callback function must not use APIs defined in the JS Libraries, whereas local fs APIs are allowed.
-Example
-```
-    window.cep.util.registerExtensionUnloadCallback(function(){
-        window.cep.fs.writeFile("D:\\1.txt", "Hello");
-    });
-```
-For PP's side, `csxs::event::EVENT_TYPE_CSXS_EXTENSION_UNLOADED` ( ("com.adobe.csxs.events.ExtensionUnloaded") is dispatched. When PP receives the event, it can read the file written by extension to get the extension-related information.
+To fulfill this functionality, the cooperation between extension and PP is needed. CEP did introduce the JavaScript function `registerExtensionUnloadCallback` but due to issues, this has now been marked deprecated.
 
 <a name="node"></a>
 # Use Node.js APIs
