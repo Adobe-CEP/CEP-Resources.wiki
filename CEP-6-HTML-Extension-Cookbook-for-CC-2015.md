@@ -486,7 +486,7 @@ The following table lists the standard events currently supported by Point Produ
 In Photoshop, the following specific events are defined:
 * com.adobe.PhotoshopPersistent
 * com.adobe.PhotoshopUnPersistent
-* com.adobe.PhotoshopCallback
+* com.adobe.PhotoshopCallback => This event will be removed in Photoshop 17.0 (see below)
 * com.adobe.PhotoshopWorkspaceSet
 * com.adobe.PhotoshopWorkspaceGet
 * com.adobe.PhotoshopWorkspaceAware
@@ -504,6 +504,12 @@ var event = new CSEvent("com.adobe.PhotoshopLoseFocus", "APPLICATION");
 event.extensionId = csInterface.getExtensionID();
 csInterface.dispatchEvent(event);
 ```
+com.adobe.PhotoshopCallback will be removed in Photoshop 17.0 as adding a listener results in all CS Extensions receiving the event. As of Photoshop CC2015, developers are encouraged to use this alternative with fixes the broadcast issue.
+```
+csInterface.addEventListener("com.adobe.PhotoshopJSONCallback" + gExtensionID, PhotoshopCallbackUnique);
+```
+A sample of using this event:
+
 ### Invoke point product's scripts from html extension
 
 First, define a callback function in html extension:
