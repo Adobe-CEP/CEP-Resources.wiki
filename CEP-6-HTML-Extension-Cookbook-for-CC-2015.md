@@ -1076,11 +1076,11 @@ An HTML extension can be invisible during its whole life cycle. This means
 * It is never visible
 
 To make an HTML extension invisible:
-1. Set extension manifest version to "6.0" or higher.
-2. Specify its window type as 'Custom' in the manifest file.
-3. Set <AutoVisible> to false in the manifest file.
-4. If you do not want the extension to appear in the Window->Extensions menu, do not add the <Menu> tag.
-5. If you want the extension to start on specific types of events, specify those events using <StartOn> tag.
+* Set extension manifest version to "6.0" or higher.
+* Specify its window type as 'Custom' in the manifest file.
+* Set <AutoVisible> to false in the manifest file.
+* If you do not want the extension to appear in the Window->Extensions menu, do not add the <Menu> tag.
+* If you want the extension to start on specific types of events, specify those events using <StartOn> tag.
 
 Here is an example:
 ```
