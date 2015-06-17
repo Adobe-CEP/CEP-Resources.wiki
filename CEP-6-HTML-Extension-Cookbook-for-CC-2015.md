@@ -473,20 +473,20 @@ Unlike Flash extension, Html extension does not support Window State Change Even
 ### Standard Events in Point Products
 The following table lists the standard events currently supported by Point Products:
 
-| Event Type | Description | Event Parameter | PHXS | IDSN | ILST | FLPR | PPRO | PRLD |  
-| ------------- | ------------- | ------------ | ------- | ------- | ------- | ------- | ------- | ------- |  
-| documentAfterActivate | Event fired when a document has been activated (after new/open document;after document has retrieved focus). | URL to the active document. If the doc was not save,  the NAME will be set instead of the URL. | | :white_check_mark: | :white_check_mark: | | | |  
-| documentAfterDeactivate | Event fired when the active document has been de-activated. (after document loses focus) | URL to the active document. If the doc was not save,  the name will be set instead of the URL.| :white_check_mark: | :white_check_mark: | :white_check_mark: | | | | 
-| applicationBeforeQuit | Event fired when the application got the signal to start to terminate. | none | | :white_check_mark: | | | | |  
-| applicationActivate | Event fired when the Application got an "activation" event from the OS. | none | :white_check_mark: | :white_check_mark: | :white_check_mark: | | :white_check_mark: (on Mac) | :white_check_mark: (on Mac)|
-| documentAfterSave| Event fired after the document has been saved | URL to the saved document. | :white_check_mark: | :white_check_mark: | | | | |
+| Event Type | Description | Event Parameter | Support |  
+| ------------- | ------------- | ------------ | ------- |
+| documentAfterActivate | Event fired when a document has been activated (after new/open document;after document has retrieved focus). | URL to the active document. If the doc was not save,  the NAME will be set instead of the URL. | InDesign, Illustrator |
+| documentAfterDeactivate | Event fired when the active document has been de-activated. (after document loses focus) | URL to the active document. If the doc was not save,  the name will be set instead of the URL.| Photoshop, InDesign, Illustrator | 
+| applicationBeforeQuit | Event fired when the application got the signal to start to terminate. | none | InDesign |  
+| applicationActivate | Event fired when the Application got an "activation" event from the OS. | none | Photoshop, InDesign, Illustrator, Premiere (on Mac), Prelude (on Mac) |
+| documentAfterSave| Event fired after the document has been saved | URL to the saved document. | Photoshop, InDesign |
 
 #### Specific Events in Products
 ##### Photoshop
 In Photoshop, the following specific events are defined:
 * com.adobe.PhotoshopPersistent
 * com.adobe.PhotoshopUnPersistent
-* com.adobe.PhotoshopCallback => This event will be removed in Photoshop 17.0 (see below)
+* ~~com.adobe.PhotoshopCallback~~ => This event will be removed in Photoshop 17.0 (see below)
 * com.adobe.PhotoshopWorkspaceSet
 * com.adobe.PhotoshopWorkspaceGet
 * com.adobe.PhotoshopWorkspaceAware
