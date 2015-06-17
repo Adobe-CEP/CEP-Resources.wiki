@@ -598,7 +598,7 @@ To get notified when fly-out menu is opened and closed, register event listener 
 ```
 
 ### Customize Context Menu
-#### Set and Update Context Menu
+#### Set and Update Context Menu with XML
 There are APIs in CSInterface for developers to set and update the customized context menu.
 ```
 CSInterface.prototype.setContextMenu
@@ -627,6 +627,8 @@ Here is an example.
 ```
 
 The `"callback"` parameter is the callback function which is called when user clicks a menu item. The only parameter is the ID of clicked menu item.
+
+#### Set and Update Context Menu with JSON
 
 If you prefer to using a JSON string to set context menu, you can achieve it by calling `setContextMenuByJSON`. 
 The `menu` parameter for `setContextMenuByJSON` is a JSON string.
@@ -702,6 +704,32 @@ Another way is to add `oncontextmenu="return false;"` to the HTML tag. For examp
 ```
 #### Other Implementation of Context Menu
 Please refer to http://www.javascripttoolbox.com/lib/contextmenu/ for examples.
+
+### Get Display Status of Html Extension Window
+There are two ways to get html extension window status:
+* Register `com.adobe.csxs.events.panelWindowStatusChanged` CSXS event. 
+* Call `isWindowVisible` JavaScript API.
+
+#### Register CSXS event
+Observe `com.adobe.csxs.events.panelWindowStatusChanged` CSXS event, this is for PANEL extensions only. If user hides the panel window by clicking "X" or collapsing window, this event is going to be sent to observer with the "true" or "false" string in data attribute, while the event is not going to be sent if the extension is closed. 
+That is to say, currently, only panel extensions which are running on Illustrator and persistent can receive this event, when the extension is hiding, event with "false" data is sent while the extension is shown, event with "true" is sent.
+
+#### Call isWindowVisible API
+Call `isWindowVisible` JS interface. Both dialog and panel extension enable to access this API, but it always returns true for modal and modeless dialog extensions while it always return false for invisible extensions.
+
+### Getting and Changing Extension Content Size
+
+#### Getting Extension Content Size
+Getting extension content size can be done using `window.innerWidth` and `window.innerHeight`. However, if you are accessing these properties from inside an IFrame, you are actually accessing the properties of the IFrame's window object, not the ones for the HTML document. To access the top-most one, you will need to do `parent.window.innerWidth` and `parent.window.innerWidth`.
+
+#### Changing Extension Content Size
+Changing modal and modeless extension content size is supported in all Adobe applications that support CEP. However, changing panel HTML extension size is not supported in Premiere Pro, Prelude and After Effects.
+```
+CSInterface.prototype.resizeContent = function(width, height)
+```
+The width and height parameters are expected to be unsigned integers. The function does nothing when parameters of other types are passed.
+ 
+Please note that extension min/max size constraints as specified in the manifest file apply and take precedence. If the specified size is out of the min/max size range, the min or max bounds will be used. When a panel is docked with other panels, there are chances that it won't resize as expected even when the specified size satisfies the min and max constraints. The restriction is imposed by host applications, not by CEP.
 
 ### HI-DPI display
 CEP JavaScript library provides APIs for detecting the availability of HI-DPI display on the Mac platform.
