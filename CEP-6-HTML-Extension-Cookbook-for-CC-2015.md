@@ -2,6 +2,7 @@ This cookbook is a guide of tips and samples for creating CEP HTML/JavaScript Ex
 
 * [CEP Extensions](#cep_extensions)
 * [Extension Types](#extension_types)
+* [Application Versions](#pp_versions)
 * [Chromium Embedded Framework](#cef)
 * [Browser features supported by CEP](#browser)
 * [Development and debugging](#development_debugging)
@@ -47,7 +48,22 @@ Currently there are four types of CEP extensions that can be created - Panel, Mo
 * The Modeless Dialog type opens a new window but doesn't force the user to interact with it. The corresponding type identifier in the extension manifest is **Modeless**.
 * The invisible extension is the one that remains hidden and never becomes visible during its whole life cycle. Read "Invisible HTML Extensions" for more details.
 
-Extensions can be installed by clients using Extension Manager or [Adobe Exchange](http://www.adobeexchange.com/).
+Extensions can be installed by clients using [Adobe Exchange](http://www.adobeexchange.com/).
+
+<a name="pp_versions"></a>
+# Adobe Applications
+
+| Application | Host ID | CC2015 Version |
+| --- | --- | --- |
+| Photoshop | PHXS/PHSP | 16 |
+| InDesign | IDSN | 11 |
+| InCopy | AICY | 11 |
+| Illustrator | ILST | 19 |
+| Premiere Pro | PPRO | 9 |
+| After Effects | AEFT | 14 |
+| Prelude | PRLD | 4 |
+| Flash Pro | FLPR | 15 |
+| Dreamweaver | DRWV | 15 |
 
 <a name="cef"></a>
 # Chromium Embedded Framework (CEF)
