@@ -232,6 +232,13 @@ For example on Mac, in the terminal do:
 ```
 defaults write com.adobe.CSXS.6 LogLevel <loglevel>
 ```
+## CEF Log
+In CEP the Chromium Embedded Framework (CEF) in CEPHtmlEngine generates a log:
+```
+Win: C:\Users\USERNAME\AppData\Local\Temp\cef_debug.log
+Mac: /Users/USERNAME/Library/Logs/CSXS/cef_debug.log
+```
+
 <a name="extensions_location"></a>
 # Where are the Extensions
 To run an extension, copy it into the shared extensions folder on disk.
