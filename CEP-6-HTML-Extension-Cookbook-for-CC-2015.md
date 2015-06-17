@@ -210,7 +210,7 @@ TreeElement.prototype.isEventWithinDisclosureTriangle = function(event) {
 <a name="log_files"></a>
 # Where are the log files
 ## PlugPlug Logs
-Log files with useful debug information are created for each of the applications supporting CEP extensions. These files are generated with the naming convention as csxs<versionNumber>-<HostID>.log. For Illustrator, the log file is csxs6-ILST.log. The platform-specific locations for the log files are as follows:
+Log files with useful debug information are created for each of the applications supporting CEP extensions. These files are generated with the naming convention as csxs{versionNumber}-{HostID}.log. For Illustrator, the log file is csxs6-ILST.log. The platform-specific locations for the log files are as follows:
 ```
 Win: C:\Users\USERNAME\AppData\Local\Temp
 Mac: /Users/USERNAME/Library/Logs/CSXS
