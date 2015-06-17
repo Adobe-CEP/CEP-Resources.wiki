@@ -95,15 +95,12 @@ CEP supports two kinds of cookies:
 * Persistent Cookies - No expiry date or validity interval, stored in the user's file system
 
 Persistent Cookies location:  
-CEP 4.x
-Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cookies\
-Mac: /Users/USERNAME/Library/Logs/CSXS/cep_cookies/
-CEP 5.x
-Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cache\
-Mac: /Users/USERNAME/Library/Logs/CSXS/cep_cache/
-CEP 6.x
-Windows: C:\Users\USERNAME\AppData\Local\Temp\cep_cache\
-Mac: /Users/USERNAME/Library/Caches/CSXS/cep_cache/  
+
+| CEP | Windows | Mac |
+| --- | ----- | ----- |
+| 4.x | C:\Users\USERNAME\AppData\Local\Temp\cep_cookies\ | /Users/USERNAME/Library/Logs/CSXS/cep_cookies/ |
+| 5.x | C:\Users\USERNAME\AppData\Local\Temp\cep_cache\ | /Users/USERNAME/Library/Logs/CSXS/cep_cache/ |
+| 6.x | C:\Users\USERNAME\AppData\Local\Temp\cep_cache\ | /Users/USERNAME/Library/Caches/CSXS/cep_cache/ | 
 
 Each persistent cookie is a file. File name is HostID_HostVersion_ExtensionName, such as PHXS_15.0.0_com.adobe.extension1.
 
