@@ -25,6 +25,7 @@ This cookbook is a guide of tips and samples for creating CEP HTML/JavaScript Ex
 * [Limitation of cep.process.stdout/stderr](#cep_process)
 * [Drag and Drop](#dnd)
 * [External JS libraries](#external)
+* [Load Multiple JSX files](#load_jsx)
 * [NPAPI plug-ins](#npapi)
 * [Increase/Decrease font size in HTML panel](#font_size)
 * [Obfuscate HTML extension](#obfuscate)
@@ -1436,6 +1437,49 @@ Here are some JavaScript which has been used successfully:
 * RequireJS - http://requirejs.org/ (please refer to Node.js section about resolving symbol conflicts).
 * spin.js - http://fgnass.github.com/spin.js/
 * Modernizr - http://modernizr.com/ Modernizr is a JavaScript library that detects HTML5 and CSS3 features in the user’s browser.
+
+<a name="load_jsx"></a>
+# Load Multiple JSX files
+Html extensions can load jsx files which define functions and objects into ExtendScript environment, thus, the extension can refer them by evalScript.
+There are two approaches to load jsx files:
+Define `<ScriptPath>` node in manifest.xml, and the value of the node is the relative path for the jsx file. For example:
+```
+<Extension Id="com.adobe.CEPHTMLTEST.Panel1">
+    <DispatchInfo>
+        <Resources>
+            <MainPath>./html/index.html</MainPath>
+            <CEFCommandLine>
+                <Parameter>--enable-speech-input</Parameter>
+          		<Parameter>--enable-media-stream</Parameter>
+            </CEFCommandLine>
+            <ScriptPath>./jsx/example.jsx</ScriptPath> <!-- ExtensionRootPath/jsx/example.jsx -->
+        </Resources>
+	...........................
+	</DispatchInfo>
+</Extension>
+```
+Call `$.evalFile(jsxFile)` to load other jsx files. Probably developers will refer to `$.fileName` to find out the jsx files path they expect. The value of `$.fileName` should be the current executed jsx file path. For example:
+```
+var extensionPath = $.fileName.split('/').slice(0, -1).join('/') + '/';  
+// The value of $.fileName should be ExtensionRootPath/jsx/example.jsx, 
+// while the value of extensionPath should be "ExtensionRootPath/jsx/"
+$.evalFile(extensionPath + 'example1.jsx');
+$.evalFile(extensionPath + 'example2.jsx');
+$.evalFile(extensionPath + 'example3.jsx');
+```
+But if the `$.fileName` is referred in the FIRST LOADED jsx file, the value is not correct. That is to say, if the snippet above runs in example.jsx which is referred in the manifest.xml, the error will arise. So, PLEASE AVOID using `$.fileName` in the FIRST LOADED jsx file, maybe this is a limitation or a bug of ExtendScript. The workaround is refer it in the second loaded and afterward jsx files. For example:
+```
+// After finishing loading the jsx file referred in the manifest.xml, please use evalScript
+// of CSInterface to load other jsx files. "anotherJSXFile" is not the first loaded jsx file,
+// so the value of "$.fileName" in it's stage is correct.
+CSInterface.evalScript('$.evalFile(anotherJSXFile)', callback);
+ 
+// Or in the first loaded jsx file, load another jsx file, 
+// and the value of "$.fileName" is correct in this file.
+// Given the code is running this example.jsx which is referred in the manifest.xml. 
+// In the stage of "hardCodeJSXFile", the value of "$.fileName" is correct too.
+$.evalFile(hardCodeJSXFile);
+```
 
 <a name="npapi"></a>
 # NPAPI plug-ins
