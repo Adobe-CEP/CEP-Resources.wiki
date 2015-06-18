@@ -508,7 +508,7 @@ com.adobe.PhotoshopCallback will be removed in Photoshop 17.0 as adding a listen
 ```
 csInterface.addEventListener("com.adobe.PhotoshopJSONCallback" + gExtensionID, PhotoshopCallbackUnique);
 ```
-A sample of using this event:
+A sample of using this event: https://github.com/Adobe-CEP/Samples/tree/master/PhotoshopEvents
 
 ### Invoke point product's scripts from html extension
 
