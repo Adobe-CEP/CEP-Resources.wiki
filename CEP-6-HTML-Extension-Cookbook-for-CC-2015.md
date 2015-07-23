@@ -443,7 +443,7 @@ Here are three samples to demonstrate how to dispatch event in JavaScript. First
     var csInterface = new CSInterface();
     var event = new CSEvent("com.adobe.cep.test", "APPLICATION");
     event.data = "This is a test!";
-    cSInterface.dispatchEvent(event);
+    csInterface.dispatchEvent(event);
 ```
 Another example of creating event object and setting property, then dispatch it. 
 ```
@@ -452,7 +452,7 @@ Another example of creating event object and setting property, then dispatch it.
     event.type = "com.adobe.cep.test";
     event.scope = "APPLICATION";
     event.data = "This is a test!";
-    cSInterface.dispatchEvent(event);
+    csInterface.dispatchEvent(event);
 ```
 An example of dispatching an event whose data is an object.
 ```
@@ -461,7 +461,7 @@ An example of dispatching an event whose data is an object.
     obj.a = "a";
     obj.b = "b";
     event.data = obj;
-    cSInterface.dispatchEvent(event);
+    csInterface.dispatchEvent(event);
 ```
 ### Communication between Flash and Html extensions
 CEP event based communication between Flash and Html extensions is simple, as long as the event data is string. You could simply use API of dispatching and listening event accordingly.
