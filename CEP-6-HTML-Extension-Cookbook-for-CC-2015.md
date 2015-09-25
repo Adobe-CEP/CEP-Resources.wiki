@@ -135,7 +135,7 @@ If you are in the midst of development and are not using HTML Extension Builder 
 These entries will enable debug extensions to be displayed in the host applications.
 
 ## Remote Debugging
-CEP supports remote debugging for html extensions. Create and put a “.debug” file to the extension root directory such as Test_Extension\.debug. The .debug file contains remote debug ports. Developers must create this file and use valid debug ports.
+CEP supports remote debugging for html extensions. Create and put a “.debug” file to the extension root directory such as Test_Extension\\.debug. The .debug file contains remote debug ports. Developers must create this file and use valid debug ports.
 ".debug" is a special file name for both Windows and Mac platform, it has to be created by command line.  
 On Windows, use "copy con .debug" and "Ctrl+Z" to create an empty file.  
 On Mac, use "touch .debug" to create an empty file.
