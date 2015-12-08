@@ -3,6 +3,7 @@ Welcome to the CEP wiki!
 [Blog](https://blogs.adobe.com/cssdk/)
 
 # CC 2015
+* [CEP 6.1 HTML Extension Cookbook for CC 2015.1](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_6.x/CEP_6.1_HTML_Extension_Cookbook.pdf)
 * [CEP 6 HTML Extension Cookbook for CC 2015](https://github.com/Adobe-CEP/CEP-Resources/wiki/CEP-6-HTML-Extension-Cookbook-for-CC-2015)
 
 # CC 2014
