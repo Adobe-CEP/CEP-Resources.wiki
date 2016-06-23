@@ -4,9 +4,9 @@ Welcome to the CEP wiki!
 
 # CC 2016
 * Photoshop and Illustrator use CEP 7.0
-** [CEP 7.0 HTML Extension Cookbook for CC 2016](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_7.x/CEP_7.0_HTML_Extension_Cookbook.pdf)
+  * [CEP 7.0 HTML Extension Cookbook for CC 2016](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_7.x/CEP_7.0_HTML_Extension_Cookbook.pdf)
 * Other applications still use CEP 6.1
-** [CEP 6.1 HTML Extension Cookbook for CC 2016](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_6.x/CEP_6.1_HTML_Extension_Cookbook.pdf)
+  * [CEP 6.1 HTML Extension Cookbook for CC 2016](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_6.x/CEP_6.1_HTML_Extension_Cookbook.pdf)
 
 # CC 2015
 * [CEP 6.1 HTML Extension Cookbook for CC 2015.1](https://github.com/Adobe-CEP/CEP-Resources/blob/master/CEP_6.x/CEP_6.1_HTML_Extension_Cookbook.pdf)
